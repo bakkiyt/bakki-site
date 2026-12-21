@@ -509,3 +509,29 @@ if ('PerformanceObserver' in window) {
     }).observe({ type: 'largest-contentful-paint', buffered: true });
   } catch {}
 }
+/* ====== NOVA NEWS ====== */
+async function initNovaNews() {
+  const box = document.getElementById('nova-news-list');
+  if (!box) return;
+  try {
+    const res = await fetch('assets/js/nova-news.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('no json');
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) {
+      box.innerHTML = '<p class="empty-note">Пока нет новостей — загляни в Discord.</p>';
+      return;
+    }
+    box.innerHTML = list.map(n => `
+      <article class="news-card">
+        <div class="date">${formatDate(n.date)}</div>
+        <h3>${escapeHtml(n.title || n.content.split('\n')[0].slice(0, 120))}</h3>
+        <p>${escapeHtml((n.content || '').slice(0, 400))}${(n.content || '').length > 400 ? '…' : ''}</p>
+        <p style="margin-top:8px"><a href="${n.url}" target="_blank" rel="noopener" style="color:var(--warm2)">Открыть →</a></p>
+      </article>
+    `).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="empty-note">Не удалось загрузить новости.</p>';
+  }
+}
+
+if (page === 'nova-news') initNovaNews();
