@@ -107,7 +107,8 @@ async function initHome() {
   function renderPlayer(v, autoplay) {
     if (!frame) return;
     frame.innerHTML = '';
-    frame.appendChild(autoplay ? embedIframe(v.id, v.title) : facade(v.id, v.title));
+    const node = autoplay ? embedIframe(v.id, v.title) : facade(v.id, v.title);
+    frame.appendChild(node);
   }
 
   function setLatest(v, autoplay = false) {
@@ -366,7 +367,9 @@ async function initShorts() {
     if (!playerBox || !frame) return;
     playerBox.style.display = 'flex';
     frame.innerHTML = '';
-    frame.appendChild(facade(s.id, s.snippet?.title || '', { vertical: true }));
+    const f = facade(s.id, s.snippet?.title || '', { vertical: true });
+    f.classList.add('facade--vertical');
+    frame.appendChild(f);
     if (titleEl) titleEl.textContent = s.snippet?.title || '';
     if (ytLink) ytLink.href = `https://youtu.be/${s.id}`;
     document.querySelectorAll('.short').forEach((el) => el.classList.remove('active'));
