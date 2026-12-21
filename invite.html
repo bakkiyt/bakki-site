@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f0f">
+<title>Bakki приглашает на NOVA RP</title>
+<meta name="description" content="Регистрируйся на NOVA RP с промокодом BAKKI — $100 000 и 7 дней PRIME.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg" type="image/jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://img.youtube.com">
+<link rel="preconnect" href="https://mc.yandex.ru">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body data-page="invite">
+<div id="site-header"></div>
+
+<main id="main">
+  <section style="padding-top:40px">
+    <div class="invite-hero">
+      <div class="invite-hero__bg" aria-hidden="true"></div>
+      <div class="invite-hero__in">
+        <div class="invite-hero__left">
+          <div class="invite-hero__kicker">NOVA RP</div>
+          <h1 class="invite-hero__title">BAKKI</h1>
+          <div class="invite-hero__sub">Приглашает тебя на NOVA RP</div>
+          <p class="invite-hero__text">
+            Создай свою группировку, встань на сторону закона или построй собственный бизнес.
+            Заработай первый капитал, собери автопарк и найди свой стиль. Объединяйся с друзьями в семью,
+            участвуй в жизни города и начни свою историю в открытом мире GTA 5.
+          </p>
+          <div class="invite-bonus">
+            <div class="invite-bonus__title">За активацию промокода ты получишь:</div>
+            <ul class="invite-bonus__list">
+              <li>100 000 $ игровой валюты</li>
+              <li>PRIME на 7 дней</li>
+            </ul>
+          </div>
+          <div class="invite-promo">
+            <div class="invite-promo__label">Промокод</div>
+            <div class="invite-promo__row">
+              <b class="invite-promo__code" id="promoCode">BAKKI</b>
+              <button class="invite-promo__copy" type="button" id="copyPromo">Копировать</button>
+            </div>
+          </div>
+          <div class="invite-cta">
+            <a class="chip primary" href="https://novarp.ru/BAKKI" target="_blank" rel="noopener">Зарегистрироваться с промокодом</a>
+            <a class="chip" href="https://nova-rp.com/" target="_blank" rel="noopener">Сайт NOVA RP</a>
+          </div>
+        </div>
+        <div class="invite-hero__right">
+          <div class="invite-card">
+            <div class="invite-steps">
+              <div class="invite-step"><b>1</b><span>Аккаунт</span></div>
+              <div class="invite-step"><b>2</b><span>Почта</span></div>
+              <div class="invite-step"><b>3</b><span>Лаунчер</span></div>
+            </div>
+            <h2 class="invite-card__title">Начни свою историю</h2>
+            <p class="invite-card__sub">Создай аккаунт, подтверди почту и скачай лаунчер.</p>
+            <ul class="invite-card__list">
+              <li>Бесплатная игра на сервере</li>
+              <li>Лицензионная GTA V</li>
+              <li>Промокод подставится автоматически</li>
+            </ul>
+            <a class="invite-card__btn" href="https://novarp.ru/BAKKI" target="_blank" rel="noopener">Зарегистрироваться</a>
+            <p class="invite-card__note">Регистрация проходит на официальном сайте NOVA RP.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:50px">
+      <div class="sec-tag">Что дальше</div>
+      <h2 class="sec-title">Гайд новичка</h2>
+    </div>
+    <div class="support-box" style="max-width:900px;margin:0 auto;text-align:center">
+      <p style="color:var(--muted);font-size:14px">Не знаешь, с чего начать? Открой пошаговый гайд по NOVA RP.</p>
+      <div class="support-actions" style="justify-content:center">
+        <a class="chip primary" href="nova.html">Гайд новичка</a>
+        <a class="chip" href="nova-news.html">Новости NOVA</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script type="module" src="assets/js/pages.js"></script>
+<script>
+  document.getElementById('copyPromo')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('BAKKI');
+      const b = document.getElementById('copyPromo');
+      b.textContent = 'Скопировано';
+      setTimeout(() => b.textContent = 'Копировать', 1500);
+    } catch {}
+  });
+</script>
+</body>
+</html>
