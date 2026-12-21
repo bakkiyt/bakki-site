@@ -1,19 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bakki — YouTube-канал</title>
-<meta name="description" content="Bakki — YouTube-канал об играх, Nova RP, ROB RUN и честных обзорах.">
 <meta name="theme-color" content="#0f0f0f">
-<link rel="canonical" href="https://bakkiyt.github.io/bakki-site/">
-<meta property="og:title" content="Bakki — YouTube-канал">
-<meta property="og:description" content="Игры, Nova RP, ROB RUN и честные обзоры.">
-<meta property="og:image" content="https://img.youtube.com/vi/XveyWFT4PxA/maxresdefault.jpg">
-<meta property="og:url" content="https://bakkiyt.github.io/bakki-site/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="ru_RU">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg" type="image/jpg">
@@ -22,15 +12,9 @@
 <link rel="preconnect" href="https://www.googleapis.com">
 <link rel="preconnect" href="https://mc.yandex.ru">
 <link rel="preconnect" href="https://api.web3forms.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Bakki","alternateName":"Bakamoon24","url":"https://bakkiyt.github.io/bakki-site/","image":"https://img.youtube.com/vi/XveyWFT4PxA/maxresdefault.jpg","sameAs":["https://www.youtube.com/@Bakamoon24","https://t.me/BakkiYT","https://discord.gg/mAgJhSRs59","https://vk.com/bakamoon","https://novarp.ru/?promocode=BAKKI"],"description":"YouTube-канал об играх, Nova RP, ROB RUN и честных обзорах."}
-</script>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet"><title>Bakki — YouTube-канал</title></head>
 <body data-page="home">
-
 <div id="site-header"></div>
-
 <main id="main">
   <div class="hero">
     <div class="banner"><div class="banner-text">BAKKI</div></div>
@@ -38,7 +22,7 @@
       <div class="avatar">B</div>
       <div class="profile-info">
         <h1>Bakki <span class="verified">@Bakamoon24</span></h1>
-        <div class="handle">17,9 тыс. подписчиков · 57 видео</div>
+        <div class="handle">17,9 тыс. подписчиков &middot; 57 видео</div>
         <div class="desc">Сначала они не замечают тебя, затем смеются над тобой, потом борются с тобой, а потом ты побеждаешь. Игры, Nova RP, ROB RUN и честные обзоры.</div>
         <div class="actions">
           <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener" class="chip primary">Смотреть на YouTube</a>
@@ -56,52 +40,29 @@
       <div class="stat"><b>2021</b><span>Год старта</span></div>
     </div>
   </div>
-
   <section>
-    <div class="sec-head">
-      <div class="sec-tag">Сейчас в эфире</div>
-      <h2 class="sec-title">Последнее видео</h2>
-    </div>
+    <div class="sec-head"><div class="sec-tag">Сейчас в эфире</div><h2 class="sec-title">Последнее видео</h2></div>
     <div class="player-wrap">
-      <div class="player-frame" id="player-frame">
-        <iframe id="yt-player" src="https://www.youtube.com/embed/XveyWFT4PxA" loading="lazy" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
+      <div class="player-frame" id="player-frame"></div>
       <div class="player-info">
         <h3 id="latest-title">Загрузка...</h3>
         <p id="latest-desc"></p>
         <div class="player-actions" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-          <button id="randomBtn" class="chip" type="button">🎲 Мне повезёт</button>
-          <button class="share-btn" type="button">🔗 Поделиться</button>
-          <a class="share-btn" href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener">▶ YouTube</a>
+          <button id="randomBtn" class="chip" type="button">Мне повезёт</button>
+          <button class="share-btn" type="button">Поделиться</button>
+          <a class="share-btn" href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener">YouTube</a>
         </div>
       </div>
     </div>
     <div class="related" id="related"></div>
-
-    <div class="sec-head" style="margin-top:40px">
-      <div class="sec-tag">Плейлист</div>
-      <h2 class="sec-title">Последние видео</h2>
-    </div>
+    <div class="sec-head" style="margin-top:40px"><div class="sec-tag">Плейлист</div><h2 class="sec-title">Последние видео</h2></div>
     <div class="playlist" id="playlist"></div>
-
-    <div class="sec-head" style="margin-top:40px">
-      <div class="sec-tag">Опрос</div>
-      <h2 class="sec-title">Что смотреть дальше?</h2>
-    </div>
+    <div class="sec-head" style="margin-top:40px"><div class="sec-tag">Опрос</div><h2 class="sec-title">Что смотреть дальше?</h2></div>
     <div class="poll-box" id="poll-box"></div>
-
-    <div class="sec-head" style="margin-top:40px">
-      <div class="sec-tag">Обсуждение</div>
-      <h2 class="sec-title">Комментарии</h2>
-    </div>
-    <div class="comments" style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px">
-      <div data-giscus></div>
-    </div>
+    <div class="sec-head" style="margin-top:40px"><div class="sec-tag">Обсуждение</div><h2 class="sec-title">Комментарии</h2></div>
+    <div class="comments" style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px"><div data-giscus></div></div>
   </section>
-</main>
-
-<div id="site-footer"></div>
-
+</main><div id="site-footer"></div>
 <script type="module" src="assets/js/pages.js"></script>
 </body>
 </html>

@@ -1,304 +1,507 @@
-﻿import { VIDEOS, POSTS, TIMELINE, GALLERY, EQUIPMENT, FAVORITE_GAMES, SCHEDULE, POLL, formatDate } from './data.js';
+// pages.js — логика отдельных страниц.
+import {
+  VIDEOS, POSTS, TIMELINE, GALLERY, EQUIPMENT, FAVORITE_GAMES, SCHEDULE, POLL, PARTNERS,
+  formatDate, formatDuration, formatViews,
+} from './data.js';
 import { fetchChannelVideos, parseDuration } from './api.js';
+import { isWatched, markWatched, isFavorite, toggleFavorite, clearFavorites, clearWatched, getFavorites, getWatched } from './store.js';
+import { escapeHtml } from './ui.js';
 import './app.js';
 
 const page = document.body.dataset.page;
 
-function isWatched(id){
-  return (JSON.parse(localStorage.getItem('watched') || '[]')).includes(id);
-}
-function markWatched(id){
-  const arr = JSON.parse(localStorage.getItem('watched') || '[]');
-  if(!arr.includes(id)){ arr.push(id); localStorage.setItem('watched', JSON.stringify(arr)); }
-}
-function isFavorite(id){
-  return (JSON.parse(localStorage.getItem('favorites') || '[]')).includes(id);
-}
-function toggleFavorite(id){
-  const arr = JSON.parse(localStorage.getItem('favorites') || '[]');
-  const i = arr.indexOf(id);
-  if(i >= 0) arr.splice(i, 1); else arr.push(id);
-  localStorage.setItem('favorites', JSON.stringify(arr));
-  return i < 0;
+const ytThumb = (id, q = 'hqdefault') => `https://img.youtube.com/vi/${id}/${q}.jpg`;
+
+function embedIframe(id, title) {
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+  iframe.title = title;
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.setAttribute('loading', 'eager');
+  return iframe;
 }
 
-// ====== ГЛАВНАЯ ======
-function initHome(){
-  const player = document.getElementById('yt-player');
-  const title = document.getElementById('latest-title');
-  const desc = document.getElementById('latest-desc');
+function facade(id, title, opts = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'facade' + (opts.vertical ? ' facade--vertical' : '');
+  const img = document.createElement('img');
+  img.className = 'facade-thumb';
+  img.alt = title || '';
+  img.decoding = 'async';
+  img.src = ytThumb(id, 'maxresdefault');
+  img.addEventListener('error', () => {
+    if (img.dataset.fallback !== '1') { img.dataset.fallback = '1'; img.src = ytThumb(id, 'hqdefault'); }
+  });
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'facade-btn';
+  btn.setAttribute('aria-label', 'Смотреть: ' + (title || ''));
+  btn.innerHTML = '<span class="play-ico" aria-hidden="true"></span>';
+  btn.addEventListener('click', () => {
+    wrap.replaceWith(embedIframe(id, title));
+    markWatched(id);
+  });
+  wrap.append(img, btn);
+  return wrap;
+}
+
+function mapApiVideo(v) {
+  return {
+    id: v.id,
+    title: v.snippet?.title || '',
+    desc: v.snippet?.description || '',
+    published: v.snippet?.publishedAt,
+    author: v.snippet?.channelTitle || '',
+    tags: (v.snippet?.tags || []).slice(0, 6),
+    duration: parseDuration(v.contentDetails?.duration || ''),
+    views: parseInt(v.statistics?.viewCount || 0, 10),
+  };
+}
+
+async function getAllVideos() {
+  try {
+    const api = await fetchChannelVideos();
+    const list = api
+      .filter((v) => parseDuration(v.contentDetails?.duration || '') > 60)
+      .map(mapApiVideo);
+    if (list.length) return list;
+    throw new Error('no long videos');
+  } catch (e) {
+    console.warn('API не ответил, беру content.js:', e.message);
+    return VIDEOS;
+  }
+}
+
+async function getShorts() {
+  try {
+    const api = await fetchChannelVideos();
+    return api.filter((v) => {
+      const d = parseDuration(v.contentDetails?.duration || '');
+      return d > 0 && d <= 62;
+    });
+  } catch (e) {
+    console.warn('API не ответил:', e.message);
+    return [];
+  }
+}
+
+/* ====== ГЛАВНАЯ ====== */
+async function initHome() {
+  const frame = document.getElementById('player-frame');
+  const titleEl = document.getElementById('latest-title');
+  const descEl = document.getElementById('latest-desc');
   const playlist = document.getElementById('playlist');
+  const related = document.getElementById('related');
   const pollBox = document.getElementById('poll-box');
+  const randomBtn = document.getElementById('randomBtn');
 
-  function setLatest(v){
-    if(title) title.textContent = v.title;
-    if(desc) desc.textContent = v.desc || '';
-    if(player) player.src = `https://www.youtube.com/embed/${v.id}?autoplay=1`;
-    markWatched(v.id);
+  if (playlist) playlist.innerHTML = '<div class="skeleton" style="height:90px"></div>'.repeat(3);
+
+  const videos = await getAllVideos();
+  if (!videos.length) {
+    if (playlist) playlist.innerHTML = '<p style="color:var(--muted);padding:16px">Видео не найдены.</p>';
+    return;
   }
 
-  function renderRelated(exceptId){
-    const box = document.getElementById('related');
-    if(!box) return;
-    const list = VIDEOS.filter(v => v.id !== exceptId).slice(0, 4);
-    box.innerHTML = '<h4>Похожие видео</h4><div class="related-row"></div>';
-    const row = box.querySelector('.related-row');
-    list.forEach(v => {
+  function renderPlayer(v, autoplay) {
+    if (!frame) return;
+    frame.innerHTML = '';
+    frame.appendChild(autoplay ? embedIframe(v.id, v.title) : facade(v.id, v.title));
+  }
+
+  function setLatest(v, autoplay = false) {
+    if (titleEl) titleEl.textContent = v.title;
+    if (descEl) descEl.textContent = v.desc || '';
+    renderPlayer(v, autoplay);
+    if (autoplay) markWatched(v.id);
+  }
+
+  function renderRelated(exceptId) {
+    if (!related) return;
+    const list = videos.filter((v) => v.id !== exceptId).slice(0, 4);
+    related.innerHTML = '<h4>Похожие видео</h4><div class="related-row"></div>';
+    const row = related.querySelector('.related-row');
+    list.forEach((v) => {
       const a = document.createElement('a');
       a.className = 'related-card';
       a.href = `?video=${v.id}`;
-      a.innerHTML = `<img loading="lazy" decoding="async" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}"><span>${v.title}</span>`;
-      a.addEventListener('click', e => {
+      a.innerHTML = `<img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt=""><span>${escapeHtml(v.title)}</span>`;
+      a.addEventListener('click', (e) => {
         e.preventDefault();
-        setLatest(v);
+        setLatest(v, true);
         renderRelated(v.id);
-        window.scrollTo({top:0, behavior:'smooth'});
+        renderPlaylist(v.id);
+        history.replaceState(null, '', `?video=${v.id}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       row.appendChild(a);
     });
   }
 
-  function renderPlaylist(){
+  function renderPlaylist(activeId) {
+    if (!playlist) return;
     playlist.innerHTML = '';
-    VIDEOS.forEach(v => {
+    videos.forEach((v) => {
       const w = isWatched(v.id);
-      const item = document.createElement('div');
-      item.className = 'playlist-item' + (w ? ' watched' : '');
-      item.setAttribute('role','button');
-      item.setAttribute('tabindex','0');
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'playlist-item' + (w ? ' watched' : '') + (v.id === activeId ? ' active' : '');
+      item.setAttribute('aria-label', 'Смотреть: ' + v.title);
       item.innerHTML = `
-        <div class="playlist-thumb"><img loading="lazy" decoding="async" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}"></div>
-        <div class="playlist-info"><h4>${w ? '<span class="watched-dot"></span>' : ''}${v.title}</h4><span>${v.author} · ${formatDate(v.published)}</span></div>`;
-      const go = () => {
-        document.querySelectorAll('.playlist-item').forEach(el => el.classList.remove('active'));
-        item.classList.add('active');
-        setLatest(v);
+        <span class="playlist-thumb"><img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt=""></span>
+        <span class="playlist-info">
+          <span class="playlist-title">${w ? '<span class="watched-dot" aria-hidden="true"></span>' : ''}${escapeHtml(v.title)}</span>
+          <span class="playlist-meta">${escapeHtml(v.author)} &middot; ${formatDate(v.published)}</span>
+        </span>`;
+      item.addEventListener('click', () => {
+        setLatest(v, true);
         renderRelated(v.id);
-        renderPlaylist();
-        window.scrollTo({top:0, behavior:'smooth'});
-      };
-      item.addEventListener('click', go);
-      item.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+        renderPlaylist(v.id);
+        history.replaceState(null, '', `?video=${v.id}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
       playlist.appendChild(item);
     });
-    playlist.firstChild?.classList.add('active');
   }
 
   const params = new URLSearchParams(location.search);
   const vid = params.get('video');
-  const start = vid ? (VIDEOS.find(v => v.id === vid) || VIDEOS[0]) : VIDEOS[0];
-  setLatest(start);
-  renderPlaylist();
-  renderRelated(start.id);
-  if(vid){
-    const items = document.querySelectorAll('.playlist-item');
-    items.forEach(el => el.classList.remove('active'));
-    const idx = VIDEOS.findIndex(v => v.id === vid);
-    if(idx >= 0 && items[idx]) items[idx].classList.add('active');
-  }
+  const start = vid ? (videos.find((v) => v.id === vid) || videos[0]) : videos[0];
 
-  // случайное видео
-  document.getElementById('randomBtn')?.addEventListener('click', () => {
-    const v = VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
-    setLatest(v);
-    renderRelated(v.id);
-    window.scrollTo({top:0, behavior:'smooth'});
+  setLatest(start, false);
+  renderPlaylist(start.id);
+  renderRelated(start.id);
+
+  randomBtn?.addEventListener('click', () => {
+    const currentId = new URLSearchParams(location.search).get('video');
+    const candidates = videos.filter((v) => v.id !== currentId);
+    const pool = candidates.length ? candidates : videos;
+    const pick = pool[Math.floor(Math.random() * pool.length)] || videos[0];
+    setLatest(pick, true);
+    renderRelated(pick.id);
+    renderPlaylist(pick.id);
+    history.replaceState(null, '', `?video=${pick.id}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // опрос
-  if(pollBox){
+  if (pollBox) {
     const voted = localStorage.getItem('poll_vote');
-    pollBox.innerHTML = `<h3>${POLL.question}</h3><div class="poll-options"></div><div class="poll-note">${voted ? 'Спасибо за голос!' : 'Выбери вариант'}</div>`;
+    pollBox.innerHTML = `<h3>${escapeHtml(POLL.question)}</h3><div class="poll-options"></div><div class="poll-note">${voted != null ? 'Спасибо за голос!' : 'Выбери вариант'}</div>`;
     const opts = pollBox.querySelector('.poll-options');
     POLL.options.forEach((o, i) => {
       const btn = document.createElement('button');
-      btn.className = 'poll-option' + (voted == i ? ' voted' : '');
-      btn.innerHTML = `<span>${o}</span>`;
-      if(voted == i) btn.innerHTML += '<span style="color:var(--warm2)">✓</span>';
+      btn.type = 'button';
+      btn.className = 'poll-option' + (String(voted) === String(i) ? ' voted' : '');
+      btn.innerHTML = `<span>${escapeHtml(o)}</span>`;
+      if (String(voted) === String(i)) btn.innerHTML += '<span class="poll-check" aria-hidden="true">&#10003;</span>';
       btn.addEventListener('click', () => {
-        if(voted) return;
-        localStorage.setItem('poll_vote', i);
+        if (localStorage.getItem('poll_vote') != null) return;
+        localStorage.setItem('poll_vote', String(i));
         pollBox.querySelector('.poll-note').textContent = 'Спасибо за голос!';
-        opts.querySelectorAll('.poll-option').forEach((b, j) => {
-          if(j === i) b.classList.add('voted');
-        });
-        btn.innerHTML += '<span style="color:var(--warm2)">✓</span>';
+        opts.querySelectorAll('.poll-option').forEach((b, j) => { if (j === i) b.classList.add('voted'); });
+        btn.innerHTML += '<span class="poll-check" aria-hidden="true">&#10003;</span>';
       });
       opts.appendChild(btn);
     });
   }
 }
 
-// ====== ВИДЕО ======
-function initVideos(){
+/* ====== КАРТОЧКА ВИДЕО ====== */
+function renderVideoCard(v, onFavToggle) {
+  const w = isWatched(v.id);
+  const f = isFavorite(v.id);
+  const art = document.createElement('article');
+  art.className = 'video' + (w ? ' watched' : '');
+
+  const a = document.createElement('a');
+  a.className = 'video-main';
+  a.href = `index.html?video=${v.id}`;
+  a.innerHTML = `
+    <div class="thumb">
+      ${w ? '<span class="watched-badge">&#10003;</span>' : ''}
+      <img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt="${escapeHtml(v.title)}">
+      ${v.duration ? `<span class="dur">${formatDuration(v.duration)}</span>` : ''}
+    </div>
+    <div class="video-body">
+      <h3>${escapeHtml(v.title)}</h3>
+      <div class="video-meta">${escapeHtml(v.author)} &middot; ${formatDate(v.published)}</div>
+      ${(v.tags && v.tags.length) ? `<div class="video-tags">${v.tags.slice(0, 3).map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+    </div>`;
+
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = 'fav-btn';
+  favBtn.setAttribute('aria-pressed', String(f));
+  favBtn.setAttribute('aria-label', f ? 'Убрать из избранного' : 'В избранное');
+  favBtn.title = favBtn.getAttribute('aria-label');
+  favBtn.innerHTML = f ? '&#9733;' : '&#9734;';
+  favBtn.addEventListener('click', () => {
+    const added = toggleFavorite(v.id);
+    favBtn.setAttribute('aria-pressed', String(added));
+    favBtn.innerHTML = added ? '&#9733;' : '&#9734;';
+    favBtn.setAttribute('aria-label', added ? 'Убрать из избранного' : 'В избранное');
+    favBtn.title = favBtn.getAttribute('aria-label');
+    onFavToggle?.();
+  });
+
+  art.append(a, favBtn);
+  return art;
+}
+
+/* ====== ВИДЕО ====== */
+async function initVideos() {
   const grid = document.getElementById('videos-grid-all');
   const search = document.getElementById('searchInput');
   const sort = document.getElementById('sortSelect');
   const chips = document.getElementById('tag-chips');
   const favFilter = document.getElementById('favFilter');
-  let all = [...VIDEOS];
-  let activeTag = '';
-  let favOnly = false;
+  const clearFavBtn = document.getElementById('clearFav');
+  const clearWatchedBtn = document.getElementById('clearWatched');
+  const luckyBtn = document.getElementById('luckyBtn');
 
-  if(chips){
-    const tags = [...new Set(VIDEOS.flatMap(v => v.tags || []))];
-    chips.innerHTML = `<button class="tag-chip active" data-tag="">Все</button>` +
-      tags.map(t => `<button class="tag-chip" data-tag="${t}">#${t}</button>`).join('');
-    chips.querySelectorAll('.tag-chip').forEach(c => {
-      c.addEventListener('click', () => {
-        chips.querySelectorAll('.tag-chip').forEach(x => x.classList.remove('active'));
-        c.classList.add('active');
-        activeTag = c.dataset.tag;
-        apply();
-      });
-    });
-  }
-  favFilter?.addEventListener('change', e => { favOnly = e.target.checked; apply(); });
+  if (grid) grid.innerHTML = '<div class="skeleton" style="height:260px"></div>'.repeat(6);
 
-  function render(list){
-    grid.innerHTML = '';
-    list.forEach(v => {
-      const w = isWatched(v.id);
-      const f = isFavorite(v.id);
-      const a = document.createElement('a');
-      a.className = 'video' + (w ? ' watched' : '');
-      a.href = `index.html?video=${v.id}`;
-      a.innerHTML = `
-        <div class="thumb">${w ? '<span class="watched-badge">✓</span>' : ''}<img loading="lazy" decoding="async" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}"></div>
-        <div class="video-body"><h3>${v.title}</h3>
-        <div class="video-meta">${v.author} · ${formatDate(v.published)}</div></div>`;
-      const favBtn = document.createElement('button');
-      favBtn.className = 'fav-btn';
-      favBtn.textContent = f ? '★' : '☆';
-      favBtn.title = 'В избранное';
-      favBtn.style.cssText = 'position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);border:none;color:#ffcf75;font-size:18px;width:30px;height:30px;border-radius:6px;cursor:pointer;z-index:2';
-      favBtn.addEventListener('click', e => {
-        e.preventDefault(); e.stopPropagation();
-        const now = toggleFavorite(v.id);
-        favBtn.textContent = now ? '★' : '☆';
-        if(favOnly) apply();
-      });
-      a.querySelector('.thumb').appendChild(favBtn);
-      grid.appendChild(a);
-    });
+  const all = await getAllVideos();
+
+  const params = new URLSearchParams(location.search);
+  let activeTag = params.get('tag') || '';
+  let favOnly = params.get('fav') === '1';
+
+  if (search) search.value = params.get('q') || '';
+  if (sort) sort.value = params.get('sort') || 'new';
+  if (favFilter) favFilter.checked = favOnly;
+
+  if (chips) {
+    const tagCount = {};
+    all.forEach((v) => (v.tags || []).forEach((t) => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+    const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([t]) => t);
+    chips.innerHTML =
+      `<button type="button" class="tag-chip${!activeTag ? ' active' : ''}" data-tag="">Все</button>` +
+      tags.map((t) => `<button type="button" class="tag-chip${t === activeTag ? ' active' : ''}" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('');
+    chips.querySelectorAll('.tag-chip').forEach((c) => c.addEventListener('click', () => {
+      chips.querySelectorAll('.tag-chip').forEach((x) => x.classList.remove('active'));
+      c.classList.add('active');
+      activeTag = c.dataset.tag || '';
+      apply();
+    }));
   }
 
-  function apply(){
+  favFilter?.addEventListener('change', () => { favOnly = favFilter.checked; apply(); });
+
+  function currentList() {
     const q = (search?.value || '').toLowerCase().trim();
-    const s = sort?.value || 'new';
-    let list = all.filter(v => v.title.toLowerCase().includes(q));
-    if(activeTag) list = list.filter(v => (v.tags || []).includes(activeTag));
-    if(favOnly) list = list.filter(v => isFavorite(v.id));
-    if(s === 'old') list = [...list].reverse();
-    render(list);
+    let list = all.filter((v) => (v.title || '').toLowerCase().includes(q));
+    if (activeTag) list = list.filter((v) => (v.tags || []).includes(activeTag));
+    if (favOnly) list = list.filter((v) => isFavorite(v.id));
+    if (sort?.value === 'old') list = [...list].reverse();
+    else if (sort?.value === 'views') list = [...list].sort((a, b) => (b.views || 0) - (a.views || 0));
+    return list;
   }
-  search?.addEventListener('input', apply);
-  sort?.addEventListener('change', apply);
-  render(all);
-}
 
-// ====== SHORTS ======
-async function initShorts(){
-  const box = document.getElementById('shorts-box');
-  try{
-    const all = await fetchChannelVideos();
-    const shorts = all.filter(v => { const d = parseDuration(v.contentDetails.duration); return d > 0 && d <= 60; });
-    if(!shorts.length){
-      box.innerHTML = '<div class="shorts-empty"><p>Shorts пока нет.</p><a href="https://www.youtube.com/@Bakamoon24/shorts" target="_blank" rel="noopener">Смотреть на YouTube</a></div>';
+  function syncUrl() {
+    const p = new URLSearchParams();
+    const q = (search?.value || '').trim();
+    if (q) p.set('q', q);
+    if (activeTag) p.set('tag', activeTag);
+    if (favOnly) p.set('fav', '1');
+    if (sort?.value && sort.value !== 'new') p.set('sort', sort.value);
+    const qs = p.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  function updateClearButtons() {
+    if (clearFavBtn) clearFavBtn.textContent = `Очистить избранное (${getFavorites().length})`;
+    if (clearWatchedBtn) clearWatchedBtn.textContent = `Очистить просмотрено (${getWatched().length})`;
+  }
+
+  function render(list) {
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (!list.length) {
+      grid.innerHTML = '<p class="empty-note">Ничего не найдено. Попробуй изменить запрос или фильтры.</p>';
       return;
     }
-    box.innerHTML = '';
-    const row = document.createElement('div'); row.className = 'shorts-row';
-    shorts.forEach(s => {
-      const a = document.createElement('a'); a.className = 'short';
-      a.href = `https://youtu.be/${s.id}`; a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = `<div class="short-thumb"><img loading="lazy" decoding="async" src="https://img.youtube.com/vi/${s.id}/hqdefault.jpg" alt="${s.snippet.title}"></div>
-        <div class="short-body"><h4>${s.snippet.title}</h4><span>${s.snippet.channelTitle} · ${formatDate(s.snippet.publishedAt)}</span></div>`;
-      row.appendChild(a);
-    });
-    box.appendChild(row);
-  }catch(err){
-    box.innerHTML = `<div class="shorts-empty"><p>Не удалось загрузить: ${err.message}</p><a href="https://www.youtube.com/@Bakamoon24/shorts" target="_blank" rel="noopener">Смотреть на YouTube</a></div>`;
+    list.forEach((v) => grid.appendChild(renderVideoCard(v, () => { updateClearButtons(); if (favOnly) apply(); })));
   }
+
+  function apply() {
+    render(currentList());
+    syncUrl();
+    updateClearButtons();
+  }
+
+  search?.addEventListener('input', apply);
+  sort?.addEventListener('change', apply);
+
+  clearFavBtn?.addEventListener('click', () => {
+    clearFavorites();
+    if (favOnly) apply(); else updateClearButtons();
+  });
+  clearWatchedBtn?.addEventListener('click', () => {
+    clearWatched();
+    render(currentList());
+    updateClearButtons();
+  });
+  luckyBtn?.addEventListener('click', () => {
+    const list = currentList();
+    if (list.length) location.href = `index.html?video=${list[Math.floor(Math.random() * list.length)].id}`;
+  });
+
+  updateClearButtons();
+  apply();
 }
 
-// ====== ТОП ======
-async function initTop(){
+/* ====== SHORTS ====== */
+async function initShorts() {
+  const box = document.getElementById('shorts-box');
+  const playerBox = document.getElementById('shorts-player');
+  const frame = document.getElementById('shorts-frame');
+  const titleEl = document.getElementById('shorts-title');
+  const ytLink = document.getElementById('shorts-yt');
+
+  if (box) box.innerHTML = '<div class="skeleton" style="height:260px"></div>'.repeat(6);
+
+  function playShort(s, cardEl) {
+    if (!playerBox || !frame) return;
+    playerBox.style.display = 'flex';
+    frame.innerHTML = '';
+    frame.appendChild(facade(s.id, s.snippet?.title || '', { vertical: true }));
+    if (titleEl) titleEl.textContent = s.snippet?.title || '';
+    if (ytLink) ytLink.href = `https://youtu.be/${s.id}`;
+    document.querySelectorAll('.short').forEach((el) => el.classList.remove('active'));
+    cardEl?.classList.add('active');
+    playerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const shorts = await getShorts();
+  if (!shorts.length) {
+    box.innerHTML = '<div class="shorts-empty"><p>Shorts пока нет.</p><a href="https://www.youtube.com/@Bakamoon24/shorts" target="_blank" rel="noopener">Смотреть на YouTube</a></div>';
+    return;
+  }
+  box.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'shorts-row';
+  shorts.forEach((s) => {
+    const a = document.createElement('a');
+    a.className = 'short';
+    a.href = `https://youtu.be/${s.id}`;
+    a.setAttribute('aria-label', s.snippet?.title || '');
+    a.innerHTML = `
+      <div class="short-thumb"><img loading="lazy" decoding="async" src="${ytThumb(s.id)}" alt="${escapeHtml(s.snippet?.title || '')}"></div>
+      <div class="short-body"><h4>${escapeHtml(s.snippet?.title || '')}</h4><span>${escapeHtml(s.snippet?.channelTitle || '')} &middot; ${formatDate(s.snippet?.publishedAt)}</span></div>`;
+    a.addEventListener('click', (e) => { e.preventDefault(); playShort(s, a); });
+    row.appendChild(a);
+  });
+  box.appendChild(row);
+}
+
+/* ====== ТОП ====== */
+async function initTop() {
   const grid = document.getElementById('top-grid');
-  try{
+  if (grid) grid.innerHTML = '<div class="skeleton" style="height:260px"></div>'.repeat(6);
+  try {
     const all = await fetchChannelVideos();
-    const top = [...all].sort((a,b) => parseInt(b.statistics.viewCount||0) - parseInt(a.statistics.viewCount||0)).slice(0, 6);
+    const top = [...all]
+      .sort((a, b) => (parseInt(b.statistics?.viewCount || 0, 10)) - (parseInt(a.statistics?.viewCount || 0, 10)))
+      .slice(0, 8);
     grid.innerHTML = '';
     top.forEach((v, i) => {
-      const a = document.createElement('a'); a.className = 'top-card';
-      a.href = `https://youtu.be/${v.id}`; a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = `<div class="top-badge">#${i+1}</div>
-        <div class="thumb"><img loading="lazy" decoding="async" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.snippet.title}"></div>
-        <div class="video-body"><h3>${v.snippet.title}</h3>
-        <div class="video-meta">${parseInt(v.statistics.viewCount||0).toLocaleString('ru-RU')} просмотров</div></div>`;
+      const a = document.createElement('a');
+      a.className = 'top-card';
+      a.href = `index.html?video=${v.id}`;
+      const dur = formatDuration(parseDuration(v.contentDetails?.duration || ''));
+      const tags = (v.snippet?.tags || []).slice(0, 3);
+      a.innerHTML = `
+        <span class="top-badge">#${i + 1}</span>
+        <div class="thumb">
+          <img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt="${escapeHtml(v.snippet?.title || '')}">
+          ${dur ? `<span class="dur">${dur}</span>` : ''}
+        </div>
+        <div class="video-body">
+          <h3>${escapeHtml(v.snippet?.title || '')}</h3>
+          <div class="video-meta">${formatViews(v.statistics?.viewCount)} просмотров &middot; ${formatDate(v.snippet?.publishedAt)}</div>
+          ${tags.length ? `<div class="video-tags">${tags.map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+        </div>`;
       grid.appendChild(a);
     });
-  }catch(err){
-    grid.innerHTML = `<p style="color:var(--muted)">Не удалось загрузить: ${err.message}</p>`;
+  } catch (err) {
+    grid.innerHTML = `<p style="color:var(--muted)">Не удалось загрузить: ${escapeHtml(err.message)}</p>`;
   }
 }
 
-// ====== О КАНАЛЕ ======
-function initAbout(){
+/* ====== О КАНАЛЕ ====== */
+function initAbout() {
   const tl = document.getElementById('timeline');
-  if(tl){
-    tl.innerHTML = '<div class="timeline">' + TIMELINE.map(t =>
-      `<div class="timeline-item"><b>${t.year}</b><p>${t.text}</p></div>`
+  if (tl) {
+    tl.innerHTML = '<div class="timeline">' + TIMELINE.map((t) =>
+      `<div class="timeline-item"><b>${escapeHtml(t.year)}</b><p>${escapeHtml(t.text)}</p></div>`
     ).join('') + '</div>';
   }
   const g = document.getElementById('gallery');
-  if(g){
-    g.innerHTML = GALLERY.map(src => `<img loading="lazy" decoding="async" src="${src}" alt="Скриншот" data-full="${src}">`).join('');
-    g.querySelectorAll('img').forEach(img => {
+  if (g) {
+    g.innerHTML = GALLERY.map((src) => `<img loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="Скриншот" data-full="${escapeHtml(src)}">`).join('');
+    g.querySelectorAll('img').forEach((img) => {
       img.addEventListener('click', () => {
         const lb = document.getElementById('lightbox');
-        if(lb){ lb.querySelector('img').src = img.dataset.full; lb.classList.add('open'); }
+        if (lb) { lb.querySelector('img').src = img.dataset.full; lb.classList.add('open'); }
       });
     });
   }
   const lb = document.getElementById('lightbox');
-  if(lb) lb.addEventListener('click', () => lb.classList.remove('open'));
+  if (lb) lb.addEventListener('click', () => lb.classList.remove('open'));
 
   const eq = document.getElementById('equipment');
-  if(eq){
-    eq.innerHTML = EQUIPMENT.map(e => `<div class="equip-item"><b>${e.name}</b><span>${e.value}</span></div>`).join('');
-  }
+  if (eq) eq.innerHTML = EQUIPMENT.map((e) => `<div class="equip-item"><b>${escapeHtml(e.name)}</b><span>${escapeHtml(e.value)}</span></div>`).join('');
+
   const fg = document.getElementById('favorite-games');
-  if(fg){
-    fg.innerHTML = FAVORITE_GAMES.map(g => `<a class="game-card" href="#" onclick="return false"><img loading="lazy" src="${g.cover}" alt="${g.title}"><span>${g.title}</span></a>`).join('');
-  }
+  if (fg) fg.innerHTML = FAVORITE_GAMES.map((g) => `<a class="game-card" href="https://www.youtube.com/@Bakamoon24/videos" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}"><span>${escapeHtml(g.title)}</span></a>`).join('');
+
+  const pt = document.getElementById('partners');
+  if (pt) pt.innerHTML = PARTNERS.map((p) => `<a class="partner-card" href="${escapeHtml(p.url)}" target="_blank" rel="noopener"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.desc)}</span></a>`).join('');
 }
 
-// ====== НОВОСТИ ======
-function initNews(){
+/* ====== НОВОСТИ ====== */
+function initNews() {
   const grid = document.getElementById('news-grid');
-  if(!grid) return;
-  grid.innerHTML = POSTS.map(p => `<article class="news-card">
+  if (!grid) return;
+  if (!POSTS.length) {
+    grid.innerHTML = '<p class="empty-note">Пока нет новостей — загляни позже.</p>';
+    return;
+  }
+  grid.innerHTML = POSTS.map((p) => `<article class="news-card">
     <div class="date">${formatDate(p.date)}</div>
-    <h3>${p.title}</h3><p>${p.text}</p></article>`).join('');
+    <h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.text)}</p></article>`).join('');
 }
 
-// ====== РАСПИСАНИЕ ======
-function initSchedule(){
+/* ====== РАСПИСАНИЕ ====== */
+function initSchedule() {
   const box = document.getElementById('schedule-list');
-  if(!box) return;
-  box.innerHTML = SCHEDULE.map(s => `<div class="schedule-item"><b>${s.day} · ${s.time}</b><span>${s.note}</span></div>`).join('');
+  if (!box) return;
+  box.innerHTML = SCHEDULE.map((s) => `<div class="schedule-item"><b>${escapeHtml(s.day)} &middot; ${escapeHtml(s.time)}</b><span>${escapeHtml(s.note)}</span></div>`).join('');
 }
 
-if(page === 'home') initHome();
-if(page === 'videos') initVideos();
-if(page === 'shorts') initShorts();
-if(page === 'top') initTop();
-if(page === 'about') initAbout();
-if(page === 'news') initNews();
-if(page === 'schedule') initSchedule();
+if (page === 'home') initHome();
+if (page === 'videos') initVideos();
+if (page === 'shorts') initShorts();
+if (page === 'top') initTop();
+if (page === 'about') initAbout();
+if (page === 'news') initNews();
+if (page === 'schedule') initSchedule();
 
-document.addEventListener('click', e => {
+document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href*="?video="], a[href*="youtu.be/"]');
-  if(link && window.ym) ym('reachGoal', 'click_video');
+  if (link && window.ym) window.ym(115236749, 'reachGoal', 'click_video');
 });
+
+if ('PerformanceObserver' in window) {
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.entryType === 'largest-contentful-paint' && window.ym) {
+          window.ym(115236749, 'params', { lcp: Math.round(entry.startTime) });
+        }
+      }
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  } catch {}
+}
