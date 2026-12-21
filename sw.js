@@ -1,4 +1,4 @@
-﻿const CACHE = 'bakki-v7';
+﻿const CACHE = 'bakki-v9';
 const FILES = [
   './',
   './index.html',
@@ -20,19 +20,16 @@ const FILES = [
   './assets/js/app.js',
   './assets/js/pages.js',
   './assets/js/admin.js',
+  './assets/js/ui.js',
+  './assets/js/store.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './manifest.json',
-  './feed.xml'
+  './manifest.json'
 ];
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => {
-      return Promise.all(
-        FILES.map(url => c.add(url).catch(() => console.warn('SW: не удалось закэшировать', url)))
-      );
-    })
+    caches.open(CACHE).then(c => Promise.all(FILES.map(url => c.add(url).catch(() => {}))))
   );
   self.skipWaiting();
 });
@@ -48,13 +45,25 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
+
+  const url = new URL(e.request.url);
+  const isAsset = /\.(css|js|png|jpg|svg|woff2?)$/.test(url.pathname);
+
+  if(isAsset){
+    e.respondWith(
+      caches.match(e.request).then(r => r || fetch(e.request).then(res => {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
         return res;
-      })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
-  );
+      }))
+    );
+  } else {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
+        return res;
+      }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    );
+  }
 });
