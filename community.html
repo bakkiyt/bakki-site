@@ -1,102 +1,49 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Сообщество — Bakki</title>
-<meta name="description" content="Сообщество Bakki: Discord, Telegram, YouTube.">
+<meta name="theme-color" content="#0f0f0f">
 <link rel="stylesheet" href="assets/css/style.css">
-
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"Bakki","url":"https://bakkiyt.github.io/bakki-site/","logo":"https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg","sameAs":["https://www.youtube.com/@Bakamoon24","https://t.me/BakkiYT","https://discord.gg/mAgJhSRs59"]}
-</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg" type="image/jpg">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"Bakki","url":"https://bakkiyt.github.io/bakki-site/","logo":"https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg","sameAs":["https://www.youtube.com/@Bakamoon24","https://t.me/BakkiYT","https://discord.gg/mAgJhSRs59"]}
-</script>
-</head>
+<link rel="preconnect" href="https://img.youtube.com">
+<link rel="preconnect" href="https://www.googleapis.com">
+<link rel="preconnect" href="https://mc.yandex.ru">
+<link rel="preconnect" href="https://api.web3forms.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet"><title>Сообщество — Bakki</title><meta name="description" content="Сообщество Bakki: Discord, Telegram, ВК, YouTube."></head>
 <body data-page="community">
-
-<header>
-  <div class="nav">
-    <a class="logo" href="index.html"><div class="logo-mark">B</div>BAKKI</a>
-    <div class="header-actions">
-      <button class="theme-btn" id="themeBtn" aria-label="Сменить тему">☾</button>
-      <a class="nav-link" href="videos.html">Видео</a>
-      <a class="nav-link" href="shorts.html">Shorts</a>
-      <a class="nav-link" href="top.html">Топ</a>
-      <a class="nav-link" href="about.html">О канале</a>
-      <a class="nav-link" href="news.html">Новости</a>
-      <a class="nav-link" href="community.html">Сообщество</a>
-            <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">☰</button>
-<a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener" class="btn">Подписаться</a>
-    </div>
-    </div>
-  <nav class="mobile-menu" id="mobileMenu">
-    <a href="videos.html">Видео</a>
-    <a href="shorts.html">Shorts</a>
-    <a href="top.html">Топ</a>
-    <a href="about.html">О канале</a>
-    <a href="news.html">Новости</a>
-    <a href="community.html">Сообщество</a>
-  </nav>
-</header>
-
+<div id="site-header"></div>
 <main id="main">
   <section>
-    <div class="sec-head">
-      <div class="sec-tag">Сообщество</div>
-      <h2 class="sec-title">Присоединяйся</h2>
-    </div>
+    <div class="sec-head"><div class="sec-tag">Сообщество</div><h2 class="sec-title">Присоединяйся</h2></div>
     <div class="community-box">
       <h3>Хочешь быть в курсе?</h3>
-      <p>Подпишись на YouTube, заходи в Discord и Telegram — анонсы выходят там первыми.</p>
+      <p>Подпишись на YouTube, заходи в Discord, Telegram и ВК — анонсы выходят там первыми.</p>
       <div class="community-actions">
         <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener" class="chip primary">YouTube</a>
+        <a href="https://novarp.ru/?promocode=BAKKI" target="_blank" rel="noopener" class="chip">NOVA RP</a>
+        <a href="https://vk.com/bakamoon" target="_blank" rel="noopener" class="chip">ВК</a>
         <a href="https://discord.gg/mAgJhSRs59" target="_blank" rel="noopener" class="chip">Discord</a>
         <a href="https://t.me/BakkiYT" target="_blank" rel="noopener" class="chip">Telegram</a>
       </div>
     </div>
-
-    <div class="sec-head" style="margin-top:50px">
-      <div class="sec-tag">Сотрудничество</div>
-      <h2 class="sec-title">Связаться</h2>
-    </div>
+    <div class="sec-head" style="margin-top:50px"><div class="sec-tag">Сотрудничество</div><h2 class="sec-title">Связаться</h2></div>
     <div class="contact-box">
       <h3>Напиши мне</h3>
-      <form id="contactForm">
-        <div class="field">
-          <label for="cName">Ваше имя</label>
-          <input type="text" id="cName" placeholder="Как к вам обращаться" required>
-        </div>
-        <div class="field">
-          <label for="cContact">Email или Telegram</label>
-          <input type="text" id="cContact" placeholder="@username или email" required>
-        </div>
-        <div class="field">
-          <label for="cMessage">Сообщение</label>
-          <textarea id="cMessage" placeholder="Опишите вопрос..." required></textarea>
-        </div>
+      <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="9f041de5-2fe8-4aaa-ad49-ed08921724fc">
+        <input type="hidden" name="subject" value="Сообщение с сайта Bakki">
+        <input type="hidden" name="from_name" value="Bakki Site">
+        <div class="field"><label for="cName">Ваше имя</label><input type="text" id="cName" name="name" placeholder="Как к вам обращаться" required></div>
+        <div class="field"><label for="cContact">Email или Telegram</label><input type="text" id="cContact" name="contact" placeholder="@username или email" required></div>
+        <div class="field"><label for="cMessage">Сообщение</label><textarea id="cMessage" name="message" placeholder="Опишите вопрос..." required></textarea></div>
         <button type="submit" class="submit-btn">Отправить</button>
       </form>
     </div>
   </section>
-</main>
-
-<footer>
-  <div class="f-logo">BAKKI</div>
-  <p>© 2026 Bakki · <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener">@Bakamoon24</a></p>
-</footer>
-
-<button class="scroll-top" id="scrollTop" aria-label="Наверх">↑</button>
+</main><div id="site-footer"></div>
 <script type="module" src="assets/js/pages.js"></script>
 </body>
 </html>
-
-
-
-
-

@@ -3,109 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Сотрудничество — Bakki</title>
-<meta name="description" content="Реклама, коллаборации, обзоры — сотрудничество с каналом Bakki.">
+<meta name="theme-color" content="#0f0f0f">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg" type="image/jpg">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://img.youtube.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-</head>
+<link rel="preconnect" href="https://www.googleapis.com">
+<link rel="preconnect" href="https://mc.yandex.ru">
+<link rel="preconnect" href="https://api.web3forms.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet"><title>Сотрудничество — Bakki</title><meta name="description" content="Реклама, коллаборации, обзоры — сотрудничество с каналом Bakki."></head>
 <body data-page="collab">
-
-<header>
-  <div class="nav">
-    <a class="logo" href="index.html"><div class="logo-mark">B</div>BAKKI</a>
-    <div class="header-actions">
-      <button class="theme-btn" id="themeBtn" aria-label="Сменить тему">☾</button>
-      <a class="nav-link" href="videos.html">Видео</a>
-      <a class="nav-link" href="shorts.html">Shorts</a>
-      <a class="nav-link" href="top.html">Топ</a>
-      <a class="nav-link" href="about.html">О канале</a>
-      <a class="nav-link" href="news.html">Новости</a>
-      <a class="nav-link" href="schedule.html">Расписание</a>
-      <a class="nav-link" href="support.html">Поддержать</a>
-      <a class="nav-link" href="community.html">Сообщество</a>
-      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">☰</button>
-      <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener" class="btn">Подписаться</a>
-    </div>
-  </div>
-  <nav class="mobile-menu" id="mobileMenu">
-    <a href="videos.html">Видео</a>
-    <a href="shorts.html">Shorts</a>
-    <a href="top.html">Топ</a>
-    <a href="about.html">О канале</a>
-    <a href="news.html">Новости</a>
-    <a href="schedule.html">Расписание</a>
-    <a href="support.html">Поддержать</a>
-    <a href="community.html">Сообщество</a>
-  </nav>
-</header>
-
+<div id="site-header"></div>
 <main id="main">
   <section>
-    <div class="sec-head">
-      <div class="sec-tag">Сотрудничество</div>
-      <h2 class="sec-title">Реклама и коллаборации</h2>
-      <p class="sec-sub">Обзоры, интеграции, совместные видео</p>
-    </div>
+    <div class="sec-head"><div class="sec-tag">Сотрудничество</div><h2 class="sec-title">Реклама и коллаборации</h2><p class="sec-sub">Обзоры, интеграции, совместные видео</p></div>
     <div class="about-box">
       <div>
         <h3>Что я предлагаю</h3>
-        <p>Обзоры игр, интеграции в видео, совместные стримы и коллаборации. Аудитория — 17,9K подписчиков, 41 млн просмотров/мес.</p>
+        <p>Обзоры игр, интеграции в видео, совместные стримы и коллаборации. Аудитория — 17,9K подписчиков, 43K просмотров.</p>
         <p style="margin-top:12px">Формат и цена — обсуждаются индивидуально. Напиши в Telegram или через форму ниже.</p>
       </div>
       <div>
         <h3>Статистика</h3>
         <ul class="link-list">
           <li><a href="#">17,9K подписчиков</a></li>
-          <li><a href="#">41,2 млн просмотров/мес</a></li>
-          <li><a href="#">262 видео</a></li>
+          <li><a href="#">43K просмотров</a></li>
+          <li><a href="#">57 видео</a></li>
           <li><a href="#">Аудитория: 16–30 лет, РФ/СНГ</a></li>
         </ul>
       </div>
     </div>
-
-    <div class="sec-head" style="margin-top:50px">
-      <div class="sec-tag">Связаться</div>
-      <h2 class="sec-title">Напиши мне</h2>
-    </div>
+    <div class="sec-head" style="margin-top:50px"><div class="sec-tag">Связаться</div><h2 class="sec-title">Напиши мне</h2></div>
     <div class="contact-box">
       <h3>Форма связи</h3>
       <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
         <input type="hidden" name="access_key" value="9f041de5-2fe8-4aaa-ad49-ed08921724fc">
         <input type="hidden" name="subject" value="Сотрудничество с Bakki">
         <input type="hidden" name="from_name" value="Bakki Site — Collab">
-        <div class="field">
-          <label for="cName">Ваше имя</label>
-          <input type="text" id="cName" name="name" placeholder="Как к вам обращаться" required>
-        </div>
-        <div class="field">
-          <label for="cContact">Email или Telegram</label>
-          <input type="text" id="cContact" name="contact" placeholder="@username или email" required>
-        </div>
-        <div class="field">
-          <label for="cMessage">Сообщение</label>
-          <textarea id="cMessage" name="message" placeholder="Опишите проект..." required></textarea>
-        </div>
+        <div class="field"><label for="cName">Ваше имя</label><input type="text" id="cName" name="name" placeholder="Как к вам обращаться" required></div>
+        <div class="field"><label for="cContact">Email или Telegram</label><input type="text" id="cContact" name="contact" placeholder="@username или email" required></div>
+        <div class="field"><label for="cMessage">Сообщение</label><textarea id="cMessage" name="message" placeholder="Опишите проект..." required></textarea></div>
         <button type="submit" class="submit-btn">Отправить</button>
       </form>
     </div>
   </section>
-</main>
-
-<footer>
-  <div class="f-logo">BAKKI</div>
-  <p>© 2026 Bakki · <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener">@Bakamoon24</a></p>
-  <div class="footer-links">
-    <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener">YouTube</a>
-    <a href="https://discord.gg/mAgJhSRs59" target="_blank" rel="noopener">Discord</a>
-    <a href="https://t.me/BakkiYT" target="_blank" rel="noopener">Telegram</a>
-    <a href="https://lagofastbooster.ru" target="_blank" rel="noopener">lagofastbooster.ru</a>
-  </div>
-</footer>
-
-<button class="scroll-top" id="scrollTop" aria-label="Наверх">↑</button>
+</main><div id="site-footer"></div>
 <script type="module" src="assets/js/pages.js"></script>
 </body>
 </html>
