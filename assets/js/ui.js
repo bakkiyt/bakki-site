@@ -8,7 +8,8 @@ export const NAV_ITEMS = [
   { page: 'schedule',  href: 'schedule.html',  label: 'Расписание' },
   { page: 'support',   href: 'support.html',   label: 'Поддержать' },
   { page: 'collab',    href: 'collab.html',    label: 'Сотрудничество' },
-  { page: 'community', href: 'community.html', label: 'Сообщество' },
+  { page: 'nova', href: 'nova.html', label: 'NOVA RP' },
+   { page: 'community', href: 'community.html', label: 'Сообщество' },
 ];
 
 export const SOCIAL = [

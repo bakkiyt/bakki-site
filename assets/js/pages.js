@@ -49,7 +49,7 @@ function facade(id, title, opts = {}) {
 function mapApiVideo(v) {
   return {
     id: v.id,
-    title: v.snippet?.title || '',
+    title: (v.snippet?.title || '').replace(/#\S+/g, '').trim(),
     desc: v.snippet?.description || '',
     published: v.snippet?.publishedAt,
     author: v.snippet?.channelTitle || '',
