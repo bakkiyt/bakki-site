@@ -401,7 +401,8 @@ async function initTop() {
   const grid = document.getElementById('top-grid');
   if (grid) grid.innerHTML = '<div class="skeleton" style="height:260px"></div>'.repeat(6);
   try {
-    const all = await fetchChannelVideos();
+    const all = (await fetchChannelVideos())
+      .filter((v) => parseDuration(v.contentDetails?.duration || '') > 60);
     const top = [...all]
       .sort((a, b) => (parseInt(b.statistics?.viewCount || 0, 10)) - (parseInt(a.statistics?.viewCount || 0, 10)))
       .slice(0, 8);
