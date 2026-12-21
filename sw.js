@@ -99,3 +99,33 @@ async function handleApiRequest(request) {
     });
   }
 }
+/* ===== YOUTUBE API CACHE ===== */
+const API_CACHE = 'bakki-api-v1';
+const API_TTL = 2 * 60 * 60 * 1000;
+
+async function handleApiRequest(request) {
+  const cache = await caches.open(API_CACHE);
+  const cached = await cache.match(request);
+  const now = Date.now();
+  if (cached) {
+    const dateHeader = cached.headers.get('sw-cache-date');
+    if (dateHeader && now - Number(dateHeader) < API_TTL) return cached;
+  }
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) {
+      const cloned = fresh.clone();
+      const headers = new Headers(cloned.headers);
+      headers.set('sw-cache-date', String(now));
+      const body = await cloned.blob();
+      const newResp = new Response(body, { status: cloned.status, statusText: cloned.statusText, headers });
+      cache.put(request, newResp);
+    }
+    return fresh;
+  } catch (e) {
+    if (cached) return cached;
+    return new Response(JSON.stringify({ error: 'offline' }), {
+      status: 503, headers: { 'Content-Type': 'application/json' }
+    });
+  }
+}
