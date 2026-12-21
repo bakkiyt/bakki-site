@@ -18,6 +18,7 @@ export const SOCIAL = [
   { label: 'ВК',      href: 'https://vk.com/bakamoon' },
   { label: 'Discord', href: 'https://discord.gg/mAgJhSRs59' },
   { label: 'Telegram', href: 'https://t.me/BakkiYT' },
+  { label: 'Гайд NOVA', href: 'nova.html' },
 ];
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@Bakamoon24';
