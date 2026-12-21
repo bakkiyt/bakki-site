@@ -14,7 +14,7 @@ export const NAV_ITEMS = [
 
 export const SOCIAL = [
   { label: 'YouTube', href: 'https://www.youtube.com/@Bakamoon24' },
-  { label: 'NOVA RP', href: 'https://novarp.ru/?promocode=BAKKI' },
+  { label: 'NOVA RP', href: 'https://novarp.ru/BAKKI' },
   { label: 'ВК',      href: 'https://vk.com/bakamoon' },
   { label: 'Discord', href: 'https://discord.gg/mAgJhSRs59' },
   { label: 'Telegram', href: 'https://t.me/BakkiYT' },

@@ -15,7 +15,7 @@ export const CHANNEL = {
   videos: '57',
   since: '2021',
   youtube: 'https://www.youtube.com/@Bakamoon24',
-  nova: 'https://novarp.ru/?promocode=BAKKI',
+  nova: 'https://novarp.ru/BAKKI',
   vk: 'https://vk.com/bakamoon',
   discord: 'https://discord.gg/mAgJhSRs59',
   telegram: 'https://t.me/BakkiYT',
