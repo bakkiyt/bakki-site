@@ -46,19 +46,17 @@ body::before{
   content:"";
   position:fixed;inset:0;
   background:
-    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255,195,0,.10), transparent 60%),
-    radial-gradient(ellipse 50% 35% at 100% 100%, rgba(224,168,0,.08), transparent 60%),
-    linear-gradient(180deg, #0a0a0a 0%, #0d0d0d 100%);
+    linear-gradient(180deg, rgba(10,10,10,.78) 0%, rgba(10,10,10,.9) 100%),
+    url('../img/hero-bg.jpg') center/cover no-repeat;
   pointer-events:none;z-index:0;
 }
 body::after{
   content:"";
   position:fixed;inset:0;pointer-events:none;z-index:0;
-  opacity:.05;
+  opacity:.03;
   background-image:
-    repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1px, transparent 1px 12.5%),
-    linear-gradient(180deg, rgba(255,255,255,.03) 0 1px, transparent 1px 100%);
-  background-size:100% 100%, 100% 48px;
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.5) 1px, transparent 0);
+  background-size:24px 24px;
 }
 body.light::before{opacity:.3}
 body.light::after{opacity:.015}
@@ -181,7 +179,7 @@ header.scrolled{border-bottom-color:rgba(255,195,0,.3)}
   max-width:var(--container);margin:18px auto 0;
   height:220px;border-radius:18px;
   background:
-    linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.75) 100%),
+    linear-gradient(180deg, rgba(10,10,10,.25) 0%, rgba(10,10,10,.65) 100%),
     url('../img/hero-bg.jpg') center/cover no-repeat;
   position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
@@ -773,7 +771,7 @@ footer a:hover{text-decoration:underline}
   max-width:var(--container);margin:18px auto 0;
   height:220px;border-radius:18px;
   background:
-    linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.75) 100%),
+    linear-gradient(180deg, rgba(10,10,10,.25) 0%, rgba(10,10,10,.65) 100%),
     url('../img/hero-bg.jpg') center/cover no-repeat;
   position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
@@ -871,7 +869,7 @@ footer a:hover{text-decoration:underline}
   max-width:var(--container);margin:18px auto 0;
   height:220px;border-radius:18px;
   background:
-    linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.75) 100%),
+    linear-gradient(180deg, rgba(10,10,10,.25) 0%, rgba(10,10,10,.65) 100%),
     url('../img/hero-bg.jpg') center/cover no-repeat;
   position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
