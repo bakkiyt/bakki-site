@@ -29,9 +29,9 @@ export const EQUIPMENT = [
 ];
 
 export const FAVORITE_GAMES = [
-  { title: 'Red Dead Redemption 2', cover: 'https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg' },
-  { title: 'Nova RP', cover: 'https://img.youtube.com/vi/aLNo4g-Kq18/hqdefault.jpg' },
-  { title: 'Hands Over', cover: 'https://img.youtube.com/vi/xZ01ts2Fp2Y/hqdefault.jpg' },
+  { title: 'Red Dead Redemption 2', cover: 'https://img.youtube.com/vi/XveyWFT4PxA/mqdefault.jpg' },
+  { title: 'Nova RP', cover: 'https://img.youtube.com/vi/aLNo4g-Kq18/mqdefault.jpg' },
+  { title: 'Hands Over', cover: 'https://img.youtube.com/vi/xZ01ts2Fp2Y/mqdefault.jpg' },
 ];
 
 export const SCHEDULE = [

@@ -84,3 +84,74 @@ export function renderShell() {
     document.body.appendChild(st);
   }
 }
+/* ===== BACK TO TOP ===== */
+function initBackToTop() {
+  if (document.getElementById('backToTop')) return;
+  const btn = document.createElement('button');
+  btn.id = 'backToTop';
+  btn.className = 'back-to-top';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Наверх');
+  btn.innerHTML = '↑';
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.body.appendChild(btn);
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('visible', window.scrollY > 300);
+  }, { passive: true });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBackToTop);
+} else {
+  initBackToTop();
+}
+/* ===== GLOBAL SEARCH ===== */
+function initGlobalSearch() {
+  const actions = document.querySelector('.header-actions');
+  if (!actions || document.getElementById('siteSearch')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'search-wrap';
+  wrap.innerHTML = `
+    <input id="siteSearch" class="search-input" type="search"
+      placeholder="Поиск..." aria-label="Поиск по сайту" autocomplete="off">
+    <div id="searchResults" class="search-results" hidden></div>
+  `;
+  actions.insertBefore(wrap, actions.firstChild);
+  const input = wrap.querySelector('#siteSearch');
+  const results = wrap.querySelector('#searchResults');
+
+  let timer = null;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2) { results.hidden = true; results.innerHTML = ''; return; }
+      results.hidden = false;
+      results.innerHTML = '<div class="search-empty">Ищем...</div>';
+      try {
+        const data = await import('./data.js');
+        const items = [];
+        (data.VIDEOS || []).forEach(v => items.push({ title: v.title, url: `videos.html?video=${v.id}`, type: 'Видео' }));
+        (data.POSTS || []).forEach(p => items.push({ title: p.title, url: 'news.html', type: 'Новость' }));
+        (data.TIMELINE || []).forEach(t => items.push({ title: t.title || t.text || '', url: 'about.html', type: 'Таймлайн' }));
+        const found = items.filter(i => (i.title || '').toLowerCase().includes(q)).slice(0, 8);
+        if (!found.length) { results.innerHTML = '<div class="search-empty">Ничего не найдено</div>'; return; }
+        results.innerHTML = found.map(i => `
+          <a class="search-item" href="${i.url}">
+            <span class="search-type">${i.type}</span>
+            <span class="search-title">${i.title}</span>
+          </a>
+        `).join('');
+      } catch (e) {
+        results.innerHTML = '<div class="search-empty">Ошибка поиска</div>';
+      }
+    }, 200);
+  });
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) results.hidden = true;
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initGlobalSearch);
+} else {
+  initGlobalSearch();
+}
