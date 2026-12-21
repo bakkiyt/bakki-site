@@ -1,4 +1,4 @@
-﻿import { CONTENT } from './content.js';
+import { CONTENT } from './content.js';
 
 export const API_KEY = 'AIzaSyADiqRV4cXQX6fhyaYUP53t1jyXgUsUr04';
 export const CHANNEL_ID = 'UCFVnfxEu8tQoxROOVxBKa4A';
@@ -9,33 +9,60 @@ export const TIMELINE = CONTENT.timeline;
 export const GALLERY = CONTENT.gallery;
 export const PARTNERS = CONTENT.partners;
 
+export const CHANNEL = {
+  subs: '17,9K',
+  views: '43K',
+  videos: '57',
+  since: '2021',
+  youtube: 'https://www.youtube.com/@Bakamoon24',
+  nova: 'https://novarp.ru/?promocode=BAKKI',
+  vk: 'https://vk.com/bakamoon',
+  discord: 'https://discord.gg/mAgJhSRs59',
+  telegram: 'https://t.me/BakkiYT',
+};
+
 export const EQUIPMENT = [
-  {name:'Микрофон', value:'FIFINE K669B'},
-  {name:'Наушники', value:'HyperX Cloud II'},
-  {name:'ПК', value:'Ryzen 5 + RTX 3060'},
-  {name:'Запись', value:'OBS Studio'}
+  { name: 'Микрофон', value: 'FIFINE K669B' },
+  { name: 'Наушники', value: 'HyperX Cloud II' },
+  { name: 'ПК', value: 'Ryzen 5 + RTX 3060' },
+  { name: 'Запись', value: 'OBS Studio' },
 ];
 
 export const FAVORITE_GAMES = [
-  {title:'Red Dead Redemption 2', cover:'https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg'},
-  {title:'Nova RP', cover:'https://img.youtube.com/vi/aLNo4g-Kq18/hqdefault.jpg'},
-  {title:'Hands Over', cover:'https://img.youtube.com/vi/xZ01ts2Fp2Y/hqdefault.jpg'}
+  { title: 'Red Dead Redemption 2', cover: 'https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg' },
+  { title: 'Nova RP', cover: 'https://img.youtube.com/vi/aLNo4g-Kq18/hqdefault.jpg' },
+  { title: 'Hands Over', cover: 'https://img.youtube.com/vi/xZ01ts2Fp2Y/hqdefault.jpg' },
 ];
 
 export const SCHEDULE = [
-  {day:'Пятница', time:'18:00', note:'Новое видео'},
-  {day:'Суббота', time:'20:00', note:'Стрим (если запланирован)'}
+  { day: 'Пятница', time: '18:00', note: 'Новое видео' },
+  { day: 'Суббота', time: '20:00', note: 'Стрим (если запланирован)' },
 ];
 
 export const POLL = {
-  question:'Какое видео следующим?',
-  options:[
+  question: 'Какое видео следующим?',
+  options: [
     'Разбор ROB RUN',
     'Nova RP — серия',
-    'Хоррор-марафон'
-  ]
+    'Хоррор-марафон',
+  ],
 };
 
-export function formatDate(iso){
-  return new Date(iso).toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'numeric'});
+export function formatDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function formatDuration(total) {
+  const s = Math.max(0, Math.floor(total || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(sec).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
+}
+
+export function formatViews(n) {
+  return (Number(n) || 0).toLocaleString('ru-RU');
 }
