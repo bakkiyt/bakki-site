@@ -647,3 +647,157 @@ if (document.readyState === 'loading') {
 } else {
   initWatchLater();
 }
+/* ===== MINI PLAYER ===== */
+function initMiniPlayer() {
+  if (document.body.dataset.page !== 'videos') return;
+  const frame = document.querySelector('.player-frame, #playerFrame');
+  if (!frame) return;
+  if (document.getElementById('miniPlayer')) return;
+
+  const mini = document.createElement('div');
+  mini.id = 'miniPlayer';
+  mini.className = 'mini-player';
+  mini.innerHTML = '<div class="mini-frame"></div><button class="mini-close" aria-label="Закрыть">×</button>';
+  document.body.appendChild(mini);
+
+  let visible = false;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        if (visible) { mini.classList.remove('visible'); visible = false; }
+      } else if (!visible) {
+        const iframe = frame.querySelector('iframe');
+        if (iframe) {
+          mini.querySelector('.mini-frame').innerHTML = '';
+          mini.querySelector('.mini-frame').appendChild(iframe.cloneNode(true));
+          mini.classList.add('visible');
+          visible = true;
+        }
+      }
+    });
+  }, { threshold: 0.2 });
+  io.observe(frame);
+
+  mini.querySelector('.mini-close')?.addEventListener('click', () => {
+    mini.classList.remove('visible');
+    visible = false;
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMiniPlayer);
+} else {
+  initMiniPlayer();
+}
+/* ===== COMMAND PALETTE ===== */
+function initCommandPalette() {
+  if (document.getElementById('cmdPalette')) return;
+  const palette = document.createElement('div');
+  palette.id = 'cmdPalette';
+  palette.className = 'cmd-palette';
+  palette.innerHTML = `
+    <div class="cmd-box">
+      <input id="cmdInput" type="text" placeholder="Перейти к разделу или поиск..." autocomplete="off">
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  `;
+  document.body.appendChild(palette);
+  const input = palette.querySelector('#cmdInput');
+  const results = palette.querySelector('#cmdResults');
+
+  const commands = [
+    { label: 'Главная', href: 'index.html' },
+    { label: 'Видео', href: 'videos.html' },
+    { label: 'Shorts', href: 'shorts.html' },
+    { label: 'Топ видео', href: 'top.html' },
+    { label: 'О канале', href: 'about.html' },
+    { label: 'Новости', href: 'news.html' },
+    { label: 'Расписание', href: 'schedule.html' },
+    { label: 'Поддержать', href: 'support.html' },
+    { label: 'Сотрудничество', href: 'collab.html' },
+    { label: 'Сообщество', href: 'community.html' },
+    { label: 'NOVA RP', href: 'nova.html' },
+    { label: 'Приглашение', href: 'invite.html' },
+    { label: 'Теги', href: 'tags.html' },
+    { label: 'Предложить видео', href: 'suggest.html' },
+    { label: 'Квиз', href: 'quiz.html' },
+    { label: 'Профиль', href: 'profile.html' },
+    { label: 'Блог', href: 'blog.html' },
+    { label: 'Архив стримов', href: 'streams.html' },
+  ];
+
+  function render(list) {
+    results.innerHTML = list.map(c => `
+      <a class="cmd-item" href="${c.href}">${c.label}</a>
+    `).join('');
+  }
+  render(commands);
+
+  function open() { palette.classList.add('open'); input.value = ''; render(commands); input.focus(); }
+  function close() { palette.classList.remove('open'); }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); open();
+    }
+    if (e.key === 'Escape') close();
+  });
+  palette.addEventListener('click', (e) => { if (e.target === palette) close(); });
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    const filtered = commands.filter(c => c.label.toLowerCase().includes(q));
+    render(filtered);
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCommandPalette);
+} else {
+  initCommandPalette();
+}
+/* ===== LANGUAGE SWITCHER ===== */
+const I18N = {
+  ru: {
+    home: 'Главная', videos: 'Видео', shorts: 'Shorts', top: 'Топ',
+    about: 'О канале', news: 'Новости', schedule: 'Расписание',
+    support: 'Поддержать', collab: 'Сотрудничество', community: 'Сообщество',
+    search: 'Поиск...', lucky: 'Мне повезёт', backToTop: 'Наверх',
+  },
+  en: {
+    home: 'Home', videos: 'Videos', shorts: 'Shorts', top: 'Top',
+    about: 'About', news: 'News', schedule: 'Schedule',
+    support: 'Support', collab: 'Collaboration', community: 'Community',
+    search: 'Search...', lucky: 'I'm feeling lucky', backToTop: 'Back to top',
+  },
+};
+function initLangSwitcher() {
+  const actions = document.querySelector('.header-actions');
+  if (!actions || document.getElementById('langBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'langBtn';
+  btn.className = 'theme-btn';
+  btn.type = 'button';
+  btn.title = 'Язык / Language';
+  btn.textContent = localStorage.getItem('bakki-lang') === 'en' ? 'EN' : 'RU';
+  btn.addEventListener('click', () => {
+    const cur = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
+    const next = cur === 'ru' ? 'en' : 'ru';
+    localStorage.setItem('bakki-lang', next);
+    btn.textContent = next.toUpperCase();
+    applyLang(next);
+  });
+  actions.insertBefore(btn, actions.firstChild);
+  const saved = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
+  if (saved === 'en') applyLang('en');
+}
+function applyLang(lang) {
+  const dict = I18N[lang] || I18N.ru;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.documentElement.lang = lang;
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLangSwitcher);
+} else {
+  initLangSwitcher();
+}

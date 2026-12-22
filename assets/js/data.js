@@ -72,3 +72,13 @@ export const NOW_PLAYING = {
   note: 'Стрим в пятницу 18:00',
   cover: 'https://img.youtube.com/vi/XveyWFT4PxA/mqdefault.jpg',
 };
+export const BLOG_POSTS = [
+  { id: 'rdr2-review', title: 'Почему Red Dead Redemption 2 ломает', date: '2026-12-20', excerpt: 'Разбираем, почему RDR2 — не просто игра, а эмоциональный опыт.', tags: ['RDR2', 'Обзор'] },
+  { id: 'nova-start', title: 'Как начать играть в NOVA RP', date: '2026-12-18', excerpt: 'Пошаговый гайд для новичка: от регистрации до первого города.', tags: ['NOVA RP', 'Гайд'] },
+  { id: 'kcd-guide', title: 'Kingdom Come: Deliverance — с чего начать', date: '2026-12-15', excerpt: 'Советы по бою, алхимии и прокачке для новичков.', tags: ['KCD', 'Гайд'] },
+];
+export const STREAMS = [
+  { id: 's1', title: 'Стрим: Red Dead Redemption 2 — часть 1', date: '2026-12-19', duration: '2:14:30', tags: ['RDR2', 'Стрим'] },
+  { id: 's2', title: 'NOVA RP: первые шаги в городе', date: '2026-12-17', duration: '1:45:12', tags: ['NOVA RP', 'Стрим'] },
+  { id: 's3', title: 'Хоррор-марафон: 3 игры за вечер', date: '2026-12-14', duration: '3:02:45', tags: ['Хоррор', 'Стрим'] },
+];

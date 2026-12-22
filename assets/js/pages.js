@@ -993,3 +993,45 @@ async function initCalendarExport() {
   });
 }
 if (page === 'schedule') initCalendarExport();
+/* ===== BLOG ===== */
+async function initBlog() {
+  const box = document.getElementById('blogList');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const posts = data.BLOG_POSTS || [];
+    if (!posts.length) { box.innerHTML = '<p class="empty-note">Статей пока нет</p>'; return; }
+    box.innerHTML = posts.map(p => `
+      <article class="blog-card">
+        <div class="blog-date">${formatDate(p.date)}</div>
+        <h3 class="blog-title">${p.title}</h3>
+        <p class="blog-excerpt">${p.excerpt || ''}</p>
+        <div class="blog-tags">${(p.tags || []).map(t => `<span class="tag-chip">#${t}</span>`).join('')}</div>
+      </article>
+    `).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="empty-note">Не удалось загрузить блог</p>';
+  }
+}
+if (page === 'blog') initBlog();
+/* ===== STREAMS ARCHIVE ===== */
+async function initStreams() {
+  const box = document.getElementById('streamsList');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const list = data.STREAMS || [];
+    if (!list.length) { box.innerHTML = '<p class="empty-note">Стримов пока нет</p>'; return; }
+    box.innerHTML = list.map(s => `
+      <article class="stream-card">
+        <div class="stream-date">${formatDate(s.date)}</div>
+        <h3 class="stream-title">${s.title}</h3>
+        <div class="stream-meta">${s.duration || ''}</div>
+        <div class="stream-tags">${(s.tags || []).map(t => `<span class="tag-chip">#${t}</span>`).join('')}</div>
+      </article>
+    `).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="empty-note">Не удалось загрузить архив</p>';
+  }
+}
+if (page === 'streams') initStreams();
