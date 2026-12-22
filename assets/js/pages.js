@@ -221,7 +221,7 @@ function renderVideoCard(v, onFavToggle) {
   a.innerHTML = `
     <div class="thumb">
       ${w ? '<span class="watched-badge">&#10003;</span>' : ''}
-      <img loading="lazy" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt="${escapeHtml(v.title)}">
+      <img loading="eager" fetchpriority="high" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt="${escapeHtml(v.title)}">
       ${v.duration ? `<span class="dur">${formatDuration(v.duration)}</span>` : ''}
     </div>
     <div class="video-body">
@@ -391,7 +391,7 @@ async function initShorts() {
     a.href = `https://youtu.be/${s.id}`;
     a.setAttribute('aria-label', s.snippet?.title || '');
     a.innerHTML = `
-      <div class="short-thumb"><img loading="lazy" decoding="async" width="180" height="320" src="${ytThumb(s.id)}" alt="${escapeHtml(s.snippet?.title || '')}"></div>
+      <div class="short-thumb"><img loading="eager" fetchpriority="high" decoding="async" width="180" height="320" src="${ytThumb(s.id)}" alt="${escapeHtml(s.snippet?.title || '')}"></div>
       <div class="short-body"><h4>${escapeHtml(s.snippet?.title || '')}</h4><span>${escapeHtml(s.snippet?.channelTitle || '')} &middot; ${formatDate(s.snippet?.publishedAt)}</span></div>`;
     a.addEventListener('click', (e) => { e.preventDefault(); playShort(s, a); });
     row.appendChild(a);
@@ -419,7 +419,7 @@ async function initTop() {
       a.innerHTML = `
         <span class="top-badge">#${i + 1}</span>
         <div class="thumb">
-          <img loading="lazy" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt="${escapeHtml(v.snippet?.title || '')}">
+          <img loading="eager" fetchpriority="high" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt="${escapeHtml(v.snippet?.title || '')}">
           ${dur ? `<span class="dur">${dur}</span>` : ''}
         </div>
         <div class="video-body">
@@ -1061,7 +1061,7 @@ function initGuessGame() {
     const it = GUESS_ITEMS[idx];
     box.innerHTML = `
       <div class="quiz-progress">Скриншот ${idx + 1} из ${GUESS_ITEMS.length}</div>
-      <img class="guess-img" src="https://img.youtube.com/vi/${it.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180">
+      <img class="guess-img" src="https://img.youtube.com/vi/${it.id}/hqdefault.jpg" alt="" loading="eager" fetchpriority="high" decoding="async" width="320" height="180">
       <div class="quiz-options">
         ${it.options.map(o => `<button class="quiz-opt" type="button" data-o="${o}">${o}</button>`).join('')}
       </div>
