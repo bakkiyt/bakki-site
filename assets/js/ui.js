@@ -270,17 +270,11 @@ if (document.readyState === 'loading') {
   initLuckyButton();
 }
 /* ===== AUTO THEME BY TIME ===== */
-function /* initAutoTheme disabled */ {
-  const saved = localStorage.getItem('bakki-theme');
-  if (saved === 'dark' || saved === 'light') return; // пользователь выбрал вручную
-  const hour = new Date().getHours();
-  const isNight = hour >= 20 || hour < 8;
-  document.body.classList.toggle('light', !isNight);
-}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initAutoTheme);
 } else {
-  /* initAutoTheme disabled */;
+  ;
 }
 /* ===== SHARE FAVORITES ===== */
 function initShareFavorites() {
