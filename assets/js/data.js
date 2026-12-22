@@ -82,3 +82,8 @@ export const STREAMS = [
   { id: 's2', title: 'NOVA RP: первые шаги в городе', date: '2026-12-17', duration: '1:45:12', tags: ['NOVA RP', 'Стрим'] },
   { id: 's3', title: 'Хоррор-марафон: 3 игры за вечер', date: '2026-12-14', duration: '3:02:45', tags: ['Хоррор', 'Стрим'] },
 ];
+export const THANKS = [
+  { name: 'Аноним', note: 'За обзоры RDR2' },
+  { name: 'Подписчик', note: 'За гайд по NOVA' },
+  { name: 'Друг канала', note: 'За стримы' },
+];

@@ -1113,3 +1113,93 @@ async function initSettingsPage() {
   applySettings();
 }
 if (page === 'settings') initSettingsPage();
+/* ===== GUESS THE GAME ===== */
+const GUESS_ITEMS = [
+  { id: 'XveyWFT4PxA', answer: 'Red Dead Redemption 2', options: ['Red Dead Redemption 2', 'GTA V', 'The Witcher 3'] },
+  { id: 'aLNo4g-Kq18', answer: 'Nova RP', options: ['Nova RP', 'Roblox', 'Minecraft'] },
+  { id: 'xZ01ts2Fp2Y', answer: 'Hands Over', options: ['Hands Over', 'Among Us', 'Fall Guys'] },
+];
+function initGuessGame() {
+  const box = document.getElementById('guessBox');
+  if (!box) return;
+  let idx = 0, score = 0;
+  function render() {
+    if (idx >= GUESS_ITEMS.length) {
+      const best = parseInt(localStorage.getItem('bakki-guess-best') || '0', 10);
+      if (score > best) localStorage.setItem('bakki-guess-best', String(score));
+      box.innerHTML = `<div class="quiz-result">
+        <h3>Результат: ${score} из ${GUESS_ITEMS.length}</h3>
+        <p>Лучший результат: ${Math.max(score, best)}</p>
+        <button class="chip primary" type="button" id="guessRestart">Ещё раз</button>
+      </div>`;
+      box.querySelector('#guessRestart')?.addEventListener('click', () => { idx = 0; score = 0; render(); });
+      return;
+    }
+    const it = GUESS_ITEMS[idx];
+    box.innerHTML = `
+      <div class="quiz-progress">Скриншот ${idx + 1} из ${GUESS_ITEMS.length}</div>
+      <img class="guess-img" src="https://img.youtube.com/vi/${it.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+      <div class="quiz-options">
+        ${it.options.map(o => `<button class="quiz-opt" type="button" data-o="${o}">${o}</button>`).join('')}
+      </div>
+    `;
+    box.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.o === it.answer) { score++; btn.classList.add('correct'); }
+        else { btn.classList.add('wrong'); box.querySelector(`.quiz-opt[data-o="${it.answer}"]`)?.classList.add('correct'); }
+        box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+        setTimeout(() => { idx++; render(); }, 700);
+      });
+    });
+  }
+  render();
+}
+if (page === 'guess') initGuessGame();
+/* ===== WHEEL OF FORTUNE ===== */
+async function initWheel() {
+  const wheel = document.getElementById('wheel');
+  const btn = document.getElementById('spinBtn');
+  const result = document.getElementById('wheelResult');
+  if (!wheel || !btn) return;
+  let items = ['Случайное видео', 'Промокод BAKKI', 'NOVA RP', 'Квиз', 'Блог', 'Shorts'];
+  try {
+    const data = await import('./data.js');
+    if (data.VIDEOS && data.VIDEOS.length) {
+      items = data.VIDEOS.slice(0, 6).map(v => v.title || v.id);
+    }
+  } catch (e) {}
+  const colors = ['#ffc300', '#e0a800', '#ffd54d', '#c99a12', '#b8860b', '#ffb347'];
+  const step = 360 / items.length;
+  wheel.style.background = `conic-gradient(${items.map((_, i) => `${colors[i % colors.length]} ${i * step}deg ${(i + 1) * step}deg`).join(', ')})`;
+  wheel.innerHTML = items.map((it, i) => `<div class="wheel-label" style="transform:rotate(${i * step + step / 2}deg)">${it}</div>`).join('');
+  btn.addEventListener('click', () => {
+    const pick = Math.floor(Math.random() * items.length);
+    const angle = 360 * 4 + (360 - pick * step - step / 2);
+    wheel.style.transition = 'transform 3s cubic-bezier(.2,.8,.2,1)';
+    wheel.style.transform = `rotate(${angle}deg)`;
+    setTimeout(() => {
+      result.textContent = '🎉 ' + items[pick];
+      if (typeof showToast === 'function') showToast('Результат: ' + items[pick]);
+    }, 3000);
+  });
+}
+if (page === 'wheel') initWheel();
+/* ===== THANKS LIST ===== */
+async function initThanks() {
+  const box = document.getElementById('thanksList');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const list = data.THANKS || [];
+    if (!list.length) { box.innerHTML = '<p class="empty-note">Пока никого</p>'; return; }
+    box.innerHTML = '<div class="thanks-grid">' + list.map(t => `
+      <div class="thanks-card">
+        <b>${t.name || 'Аноним'}</b>
+        <span>${t.note || ''}</span>
+      </div>
+    `).join('') + '</div>';
+  } catch (e) {
+    box.innerHTML = '<p class="empty-note">Не удалось загрузить</p>';
+  }
+}
+if (page === 'thanks') initThanks();

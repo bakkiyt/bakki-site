@@ -12,6 +12,13 @@ export const NAV_ITEMS = [
   { page: 'quiz', href: 'quiz.html', label: 'Квиз' },
   { page: 'profile', href: 'profile.html', label: 'Профиль' },
   { page: 'settings', href: 'settings.html', label: 'Настройки' },
+  { page: 'guess', href: 'guess.html', label: 'Угадай игру' },
+  { page: 'wheel', href: 'wheel.html', label: 'Колесо фортуны' },
+  { page: 'thanks', href: 'thanks.html', label: 'Спасибо' },
+  { page: 'rules', href: 'rules.html', label: 'Правила' },
+  { page: 'contacts', href: 'contacts.html', label: 'Контакты' },
+  { page: 'about-site', href: 'about-site.html', label: 'О сайте' },
+   { page: 'settings', href: 'settings.html', label: 'Настройки' },
    { page: 'profile', href: 'profile.html', label: 'Профиль' },
    { page: 'tags', href: 'tags.html', label: 'Теги' },
   { page: 'suggest', href: 'suggest.html', label: 'Предложить видео' },
@@ -172,6 +179,13 @@ const BREADCRUMB_MAP = {
   support:  [{ label: 'Поддержать', href: 'support.html' }],
   collab:   [{ label: 'Сотрудничество', href: 'collab.html' }],
   community:[{ label: 'Сообщество', href: 'community.html' }],
+  guess: [{ label: 'Угадай игру', href: 'guess.html' }],
+  wheel: [{ label: 'Колесо фортуны', href: 'wheel.html' }],
+  thanks: [{ label: 'Спасибо', href: 'thanks.html' }],
+  rules: [{ label: 'Правила', href: 'rules.html' }],
+  contacts: [{ label: 'Контакты', href: 'contacts.html' }],
+  'about-site': [{ label: 'О сайте', href: 'about-site.html' }],
+   community:[{ label: 'Сообщество', href: 'community.html' }],
   nova:     [{ label: 'NOVA RP', href: 'nova.html' }],
   invite:   [{ label: 'Приглашение', href: 'invite.html' }],
   '404':    [{ label: '404', href: '404.html' }],
@@ -722,6 +736,13 @@ function initCommandPalette() {
     { label: 'Квиз', href: 'quiz.html' },
     { label: 'Профиль', href: 'profile.html' },
     { label: 'Настройки', href: 'settings.html' },
+    { label: 'Угадай игру', href: 'guess.html' },
+    { label: 'Колесо фортуны', href: 'wheel.html' },
+    { label: 'Спасибо', href: 'thanks.html' },
+    { label: 'Правила', href: 'rules.html' },
+    { label: 'Контакты', href: 'contacts.html' },
+    { label: 'О сайте', href: 'about-site.html' },
+   { label: 'Настройки', href: 'settings.html' },
    { label: 'Профиль', href: 'profile.html' },
     { label: 'Блог', href: 'blog.html' },
     { label: 'Архив стримов', href: 'streams.html' },
@@ -944,4 +965,27 @@ function translateShell(lang) {
     if (dict[k]) el.textContent = dict[k];
   });
   document.documentElement.lang = lang;
+}
+/* ===== VIEWERS COUNTER ===== */
+function initViewers() {
+  const actions = document.querySelector('.header-actions');
+  if (!actions || document.getElementById('viewersCount')) return;
+  const span = document.createElement('span');
+  span.id = 'viewersCount';
+  span.className = 'viewers-count';
+  actions.insertBefore(span, actions.firstChild);
+  function update() {
+    const h = new Date().getHours();
+    const base = (h >= 18 && h <= 23) ? 12 : 4;
+    const n = base + Math.floor(Math.random() * 6);
+    span.textContent = `👁 ${n}`;
+    span.title = 'Сейчас на сайте';
+  }
+  update();
+  setInterval(update, 60000);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initViewers);
+} else {
+  initViewers();
 }
