@@ -1,3 +1,4 @@
+import { I18N, t, applyI18n } from './i18n.js';
 // ui.js — единый компонент шапки и подвала.
 export const NAV_ITEMS = [
   { page: 'videos',    href: 'videos.html',    label: 'Видео' },
@@ -46,10 +47,10 @@ export function renderShell() {
   const header = document.getElementById('site-header');
   if (header) {
     const links = NAV_ITEMS.map(n =>
-      `<a class="nav-link${n.page === page ? ' active' : ''}" href="${n.href}"${n.page === page ? ' aria-current="page"' : ''}>${escapeHtml(n.label)}</a>`
+      `<a class="nav-link${n.page === page ? ' active' : ''}" href="${n.href}"${n.page === page ? ' aria-current="page"' : ''} data-i18n="nav_${n.page}">${escapeHtml(n.label)}</a>`
     ).join('');
     const mobileLinks = NAV_ITEMS.map(n =>
-      `<a href="${n.href}"${n.page === page ? ' aria-current="page"' : ''}>${escapeHtml(n.label)}</a>`
+      `<a href="${n.href}"${n.page === page ? ' aria-current="page"' : ''} data-i18n="nav_${n.page}">${escapeHtml(n.label)}</a>`
     ).join('');
     header.innerHTML = `
       <header>
@@ -57,9 +58,9 @@ export function renderShell() {
           <a class="logo" href="index.html"><span class="logo-mark">B</span>BAKKI</a>
           <nav class="nav-links" aria-label="Основная навигация">${links}</nav>
           <div class="header-actions">
-            <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему" title="Сменить тему">&#9790;</button>
-            <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">&#9776;</button>
-            <a href="${YOUTUBE_URL}" target="_blank" rel="noopener" class="btn">Подписаться</a>
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему" title="Сменить тему" data-i18n-aria="theme" data-i18n-title="theme">&#9790;</button>
+            <button class="burger" id="burger" type="button" aria-label="Меню" data-i18n-aria="menu" aria-expanded="false" aria-controls="mobileMenu">&#9776;</button>
+            <a href="${YOUTUBE_URL}" target="_blank" rel="noopener" class="btn" data-i18n="subscribe">Подписаться</a>
           </div>
         </div>
         <nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">${mobileLinks}</nav>
@@ -776,54 +777,6 @@ if (document.readyState === 'loading') {
 } else {
   initCommandPalette();
 }
-/* ===== LANGUAGE SWITCHER ===== */
-const I18N = {
-  ru: {
-    home: 'Главная', videos: 'Видео', shorts: 'Shorts', top: 'Топ',
-    about: 'О канале', news: 'Новости', schedule: 'Расписание',
-    support: 'Поддержать', collab: 'Сотрудничество', community: 'Сообщество',
-    search: 'Поиск...', lucky: 'Мне повезёт', backToTop: 'Наверх',
-  },
-  en: {
-    home: 'Home', videos: 'Videos', shorts: 'Shorts', top: 'Top',
-    about: 'About', news: 'News', schedule: 'Schedule',
-    support: 'Support', collab: 'Collaboration', community: 'Community',
-    search: 'Search...', lucky: "I'm feeling lucky", backToTop: 'Back to top',
-  },
-};
-function initLangSwitcher() {
-  const actions = document.querySelector('.header-actions');
-  if (!actions || document.getElementById('langBtn')) return;
-  const btn = document.createElement('button');
-  btn.id = 'langBtn';
-  btn.className = 'theme-btn';
-  btn.type = 'button';
-  btn.title = 'Язык / Language';
-  btn.textContent = localStorage.getItem('bakki-lang') === 'en' ? 'EN' : 'RU';
-  btn.addEventListener('click', () => {
-    const cur = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
-    const next = cur === 'ru' ? 'en' : 'ru';
-    localStorage.setItem('bakki-lang', next);
-    btn.textContent = next.toUpperCase();
-    applyLang(next);
-  });
-  actions.insertBefore(btn, actions.firstChild);
-  const saved = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
-  if (saved === 'en') applyLang('en');
-}
-function applyLang(lang) {
-  const dict = I18N[lang] || I18N.ru;
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.dataset.i18n;
-    if (dict[key]) el.textContent = dict[key];
-  });
-  document.documentElement.lang = lang;
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initLangSwitcher);
-} else {
-  initLangSwitcher();
-}
 /* ===== HEADER EXTRAS (после renderShell) ===== */
 function initHeaderExtras() {
   const actions = document.querySelector('.header-actions');
@@ -988,4 +941,25 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initViewers);
 } else {
   initViewers();
+}
+/* ===== APPLY LANG (i18n.js) ===== */
+function applyLangNew(lang) {
+  const l = (lang === 'en') ? 'en' : 'ru';
+  applyI18n(document, l);
+  // Перерисовать шапку/футер с новыми data-i18n
+  if (typeof renderShell === 'function') renderShell();
+  applyI18n(document, l);
+  document.documentElement.lang = l;
+  localStorage.setItem('bakki-lang', l);
+}
+window.applyLang = applyLangNew;
+/* ===== INIT I18N ON LOAD ===== */
+function initI18nOnLoad() {
+  const saved = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
+  applyI18n(document, saved);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initI18nOnLoad);
+} else {
+  initI18nOnLoad();
 }

@@ -1496,3 +1496,5 @@ body.no-progress .progress-box{display:none!important}
 .thanks-card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
 .thanks-card b{display:block; font-size:14px; color:var(--text); margin-bottom:4px}
 .thanks-card span{font-size:12.5px; color:var(--muted)}
+/* ===== LANG SWITCHER ===== */
+[data-i18n]{transition:opacity .15s}

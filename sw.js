@@ -1,4 +1,4 @@
-const CACHE = 'bakki-v52';
+const CACHE = 'bakki-v53';
 const FILES = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const FILES = [
   './assets/js/pages.js',
   './assets/js/admin.js',
   './assets/js/ui.js',
+  './assets/js/i18n.js',
   './assets/js/store.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
