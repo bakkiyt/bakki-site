@@ -589,3 +589,55 @@ async function initWeekGrid() {
   } catch (e) {}
 }
 if (page === 'schedule') initWeekGrid();
+/* ===== WATCH PROGRESS ===== */
+async function initProgress() {
+  const box = document.getElementById('watchProgress');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const total = (data.VIDEOS || []).length;
+    if (!total) return;
+    let watched = [];
+    try { watched = JSON.parse(localStorage.getItem('bakki-watched') || '[]'); } catch (e) {}
+    const count = watched.length;
+    const pct = Math.round((count / total) * 100);
+    box.innerHTML = `
+      <div class="progress-head">
+        <span>Вы посмотрели <b>${count}</b> из <b>${total}</b> видео</span>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    `;
+  } catch (e) {}
+}
+if (page === 'home' || page === 'index') initProgress();
+/* ===== VIDEOOBJECT SCHEMA ===== */
+function injectVideoObject(v) {
+  if (!v || !v.id) return;
+  const old = document.getElementById('videoObjectSchema');
+  if (old) old.remove();
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.id = 'videoObjectSchema';
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: v.title || '',
+    description: (v.desc || v.title || '').slice(0, 300),
+    thumbnailUrl: `https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`,
+    uploadDate: v.publishedAt || new Date().toISOString(),
+    contentUrl: `https://www.youtube.com/watch?v=${v.id}`,
+    embedUrl: `https://www.youtube.com/embed/${v.id}`,
+  });
+  document.head.appendChild(script);
+}
+/* ===== API ERROR FALLBACK ===== */
+function apiErrorFallback(container, message) {
+  if (!container) return;
+  container.innerHTML = `
+    <div class="api-error">
+      <p>${message || 'Не удалось загрузить данные. Попробуйте позже.'}</p>
+      <button class="chip primary" type="button" onclick="location.reload()">Обновить</button>
+    </div>
+  `;
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Bakki — Видео</title>
+  <link>https://bakkiyt.github.io/bakki-site/videos.html</link>
+  <description>Новые видео канала Bakki @Bakamoon24</description>
+  <language>ru</language>
+  <atom:link href="https://bakkiyt.github.io/bakki-site/videos.xml" rel="self" type="application/rss+xml"/>
+  <!-- Видео подтягиваются с YouTube Data API; обновляйте вручную или через workflow -->
+</channel>
+</rss>

@@ -266,3 +266,57 @@ if (document.readyState === 'loading') {
 } else {
   initLuckyButton();
 }
+/* ===== AUTO THEME BY TIME ===== */
+function initAutoTheme() {
+  const saved = localStorage.getItem('bakki-theme');
+  if (saved === 'dark' || saved === 'light') return; // пользователь выбрал вручную
+  const hour = new Date().getHours();
+  const isNight = hour >= 20 || hour < 8;
+  document.body.classList.toggle('light', !isNight);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAutoTheme);
+} else {
+  initAutoTheme();
+}
+/* ===== SHARE FAVORITES ===== */
+function initShareFavorites() {
+  const params = new URLSearchParams(location.search);
+  const favParam = params.get('fav');
+  if (favParam) {
+    const ids = favParam.split(',').filter(Boolean);
+    if (ids.length) {
+      try {
+        localStorage.setItem('bakki-favorites', JSON.stringify(ids));
+        if (typeof showToast === 'function') showToast('Избранное загружено');
+      } catch (e) {}
+    }
+  }
+  const actions = document.querySelector('.header-actions');
+  if (!actions || document.getElementById('shareFavBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'shareFavBtn';
+  btn.className = 'theme-btn';
+  btn.type = 'button';
+  btn.title = 'Поделиться избранным';
+  btn.setAttribute('aria-label', 'Поделиться избранным');
+  btn.innerHTML = '★';
+  btn.addEventListener('click', async () => {
+    try {
+      const favs = JSON.parse(localStorage.getItem('bakki-favorites') || '[]');
+      if (!favs.length) {
+        if (typeof showToast === 'function') showToast('Избранное пустое');
+        return;
+      }
+      const url = `${location.origin}${location.pathname}?fav=${favs.join(',')}`;
+      await navigator.clipboard.writeText(url);
+      if (typeof showToast === 'function') showToast('Ссылка на избранное скопирована');
+    } catch (e) {}
+  });
+  actions.insertBefore(btn, actions.firstChild);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initShareFavorites);
+} else {
+  initShareFavorites();
+}

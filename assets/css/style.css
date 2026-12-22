@@ -1027,3 +1027,58 @@ img[loading="lazy"]:not([data-loading]){opacity:1}
 }
 .week-day-note{font-size:11.5px; color:var(--muted); margin-top:4px}
 .week-day-empty{font-size:20px; color:var(--line)}
+/* ===== WATCH PROGRESS ===== */
+.progress-head{
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:13px; color:var(--muted); margin-bottom:8px;
+}
+.progress-head b{color:var(--text)}
+.progress-pct{color:var(--warm1); font-weight:800}
+.progress-bar{
+  height:8px; background:var(--panel); border-radius:6px; overflow:hidden;
+  border:1px solid var(--line);
+}
+.progress-fill{
+  height:100%; background:var(--grad); border-radius:6px;
+  transition:width .5s ease;
+}
+/* ===== API ERROR ===== */
+.api-error{
+  text-align:center; padding:40px 20px;
+  color:var(--muted); font-size:14px;
+}
+.api-error p{margin-bottom:16px}
+/* ===== HOVER ONLY ON DESKTOP ===== */
+@media (hover: none){
+  .chip:hover,
+  .btn:hover,
+  .btn-outline:hover,
+  .theme-btn:hover,
+  .nav-link:hover,
+  .playlist-item:hover,
+  .error-pop-card:hover{
+    transform:none;
+    box-shadow:none;
+  }
+}
+/* ===== TOUCH TARGETS ===== */
+@media (max-width:800px){
+  .chip, .btn, .btn-outline, .theme-btn, .nav-link{
+    min-height:44px;
+    min-width:44px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .playlist-item{min-height:44px}
+  .burger{width:44px; height:44px}
+}
+/* ===== PROGRESS BOX ===== */
+.progress-box{
+  max-width:var(--container);
+  margin:22px auto 0;
+  padding:18px 20px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+}
