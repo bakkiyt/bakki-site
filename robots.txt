@@ -1,5 +1,11 @@
-﻿User-agent: *
+User-agent: *
 Allow: /
 Disallow: /*?video=
+Disallow: /*?q=
+Disallow: /*?tag=
+Disallow: /*?fav=
+Disallow: /admin.html
+Disallow: /404.html
 
 Sitemap: https://bakkiyt.github.io/bakki-site/sitemap.xml
+Sitemap: https://bakkiyt.github.io/bakki-site/videos.xml

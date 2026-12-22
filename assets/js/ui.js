@@ -513,3 +513,62 @@ if (document.readyState === 'loading') {
 } else {
   initParallax();
 }
+/* ===== BREADCRUMBLIST SCHEMA ===== */
+function injectBreadcrumbSchema() {
+  const page = document.body.dataset.page;
+  const map = {
+    videos: 'Видео', shorts: 'Shorts', top: 'Топ видео',
+    about: 'О канале', news: 'Новости', schedule: 'Расписание',
+    support: 'Поддержать', collab: 'Сотрудничество',
+    community: 'Сообщество', nova: 'NOVA RP', invite: 'Приглашение',
+  };
+  if (!page || !map[page]) return;
+  const old = document.getElementById('breadcrumbSchema');
+  if (old) old.remove();
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.id = 'breadcrumbSchema';
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: 'https://bakkiyt.github.io/bakki-site/' },
+      { '@type': 'ListItem', position: 2, name: map[page], item: `https://bakkiyt.github.io/bakki-site/${page}.html` },
+    ],
+  });
+  document.head.appendChild(script);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', injectBreadcrumbSchema);
+} else {
+  injectBreadcrumbSchema();
+}
+/* ===== ERROR LOGGING ===== */
+function initErrorLogging() {
+  window.addEventListener('error', (e) => {
+    try {
+      if (window.ym && typeof window.ym === 'function') {
+        window.ym(0, 'reachGoal', 'js_error', {
+          message: (e.message || '').slice(0, 200),
+          source: (e.filename || '').split('/').pop(),
+          line: e.lineno,
+        });
+      }
+      console.warn('[Bakki error]', e.message, e.filename, e.lineno);
+    } catch (_) {}
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    try {
+      if (window.ym && typeof window.ym === 'function') {
+        window.ym(0, 'reachGoal', 'js_rejection', {
+          reason: String(e.reason || '').slice(0, 200),
+        });
+      }
+    } catch (_) {}
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initErrorLogging);
+} else {
+  initErrorLogging();
+}

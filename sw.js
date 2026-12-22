@@ -1,4 +1,4 @@
-const CACHE = 'bakki-v35';
+const CACHE = 'bakki-v36';
 const FILES = [
   './',
   './index.html',
@@ -127,5 +127,32 @@ async function handleApiRequest(request) {
     return new Response(JSON.stringify({ error: 'offline' }), {
       status: 503, headers: { 'Content-Type': 'application/json' }
     });
+  }
+}
+/* ===== NOVA NEWS CACHE ===== */
+const NEWS_CACHE = 'bakki-news-v1';
+const NEWS_TTL = 60 * 60 * 1000; // 1 час
+
+async function handleNewsRequest(request) {
+  const cache = await caches.open(NEWS_CACHE);
+  const cached = await cache.match(request);
+  const now = Date.now();
+  if (cached) {
+    const dateHeader = cached.headers.get('sw-cache-date');
+    if (dateHeader && now - Number(dateHeader) < NEWS_TTL) return cached;
+  }
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) {
+      const cloned = fresh.clone();
+      const headers = new Headers(cloned.headers);
+      headers.set('sw-cache-date', String(now));
+      const body = await cloned.blob();
+      cache.put(request, new Response(body, { status: cloned.status, statusText: cloned.statusText, headers }));
+    }
+    return fresh;
+  } catch (e) {
+    if (cached) return cached;
+    return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 }
