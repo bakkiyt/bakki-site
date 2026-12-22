@@ -33,7 +33,12 @@ export const getTheme = () => {
   try { return localStorage.getItem('theme'); } catch { return null; }
 };
 export const setTheme = (t) => {
-  try { localStorage.setItem('theme', t); } catch {}
+  try {
+    localStorage.setItem('theme', t);
+    const s = JSON.parse(localStorage.getItem('bakki-settings') || '{}');
+    s.theme = (t === 'light') ? 'light' : 'dark';
+    localStorage.setItem('bakki-settings', JSON.stringify(s));
+  } catch {}
 };
 
 export const getPollVote = () => {

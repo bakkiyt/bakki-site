@@ -35,20 +35,13 @@ function syncThemeChrome() {
 }
 syncThemeChrome();
 
-const themeBtn = document.getElementById('themeBtn');
-if (themeBtn) {
-  themeBtn.addEventListener('click', () => {
-    const light = !isLight();
-    document.documentElement.classList.toggle('light', light);
-    setTheme(light ? 'light' : 'dark');
-    syncThemeChrome();
-    window.ym?.(METRIKA_ID, 'reachGoal', 'theme_toggle');
-  });
-}
+// Тема управляется централизованно в ui.js (applySettingsUnified / themeBtnUnified).
+// app.js только синхронизирует иконку/theme-color.
+window.addEventListener('bakki:theme', () => syncThemeChrome());
 if (matchMedia('(prefers-color-scheme: light)').addEventListener) {
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => {
     if (!getTheme()) {
-      document.documentElement.classList.toggle('light', e.matches);
+      document.body.classList.toggle('light', document.body.classList.contains('light'));
       syncThemeChrome();
     }
   });

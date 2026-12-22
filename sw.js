@@ -1,4 +1,4 @@
-const CACHE = 'bakki-v56';
+const CACHE = 'bakki-v57';
 const FILES = [
   './',
   './index.html',
@@ -62,6 +62,8 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  if (e.request.url.includes('googleapis.com/youtube/v3')) { e.respondWith(handleApiRequest(e.request)); return; }
+  if (e.request.url.includes('nova-news.json')) { e.respondWith(handleNewsRequest(e.request)); return; }
   if (e.request.method !== 'GET') return;
 
   const url = new URL(e.request.url);
@@ -85,17 +87,17 @@ self.addEventListener('fetch', e => {
     );
   }
 });
-/* ===== YOUTUBE API CACHE ===== */
+
+/* ===== API + NEWS CACHE (one block) ===== */
 const API_CACHE = 'bakki-api-v1';
 const API_TTL = 2 * 60 * 60 * 1000;
-
 async function handleApiRequest(request) {
   const cache = await caches.open(API_CACHE);
   const cached = await cache.match(request);
   const now = Date.now();
   if (cached) {
-    const dateHeader = cached.headers.get('sw-cache-date');
-    if (dateHeader && now - Number(dateHeader) < API_TTL) return cached;
+    const d = cached.headers.get('sw-cache-date');
+    if (d && now - Number(d) < API_TTL) return cached;
   }
   try {
     const fresh = await fetch(request);
@@ -104,58 +106,24 @@ async function handleApiRequest(request) {
       const headers = new Headers(cloned.headers);
       headers.set('sw-cache-date', String(now));
       const body = await cloned.blob();
-      const newResp = new Response(body, { status: cloned.status, statusText: cloned.statusText, headers });
-      cache.put(request, newResp);
+      cache.put(request, new Response(body, { status: cloned.status, statusText: cloned.statusText, headers }));
     }
     return fresh;
   } catch (e) {
     if (cached) return cached;
-    return new Response(JSON.stringify({ error: 'offline' }), {
-      status: 503, headers: { 'Content-Type': 'application/json' }
-    });
+    return new Response(JSON.stringify({ error: 'offline' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
   }
 }
-/* ===== YOUTUBE API CACHE ===== */
-const API_CACHE = 'bakki-api-v1';
-const API_TTL = 2 * 60 * 60 * 1000;
 
-async function handleApiRequest(request) {
-  const cache = await caches.open(API_CACHE);
-  const cached = await cache.match(request);
-  const now = Date.now();
-  if (cached) {
-    const dateHeader = cached.headers.get('sw-cache-date');
-    if (dateHeader && now - Number(dateHeader) < API_TTL) return cached;
-  }
-  try {
-    const fresh = await fetch(request);
-    if (fresh.ok) {
-      const cloned = fresh.clone();
-      const headers = new Headers(cloned.headers);
-      headers.set('sw-cache-date', String(now));
-      const body = await cloned.blob();
-      const newResp = new Response(body, { status: cloned.status, statusText: cloned.statusText, headers });
-      cache.put(request, newResp);
-    }
-    return fresh;
-  } catch (e) {
-    if (cached) return cached;
-    return new Response(JSON.stringify({ error: 'offline' }), {
-      status: 503, headers: { 'Content-Type': 'application/json' }
-    });
-  }
-}
-/* ===== NOVA NEWS CACHE ===== */
 const NEWS_CACHE = 'bakki-news-v1';
-const NEWS_TTL = 60 * 60 * 1000; // 1 час
-
+const NEWS_TTL = 60 * 60 * 1000;
 async function handleNewsRequest(request) {
   const cache = await caches.open(NEWS_CACHE);
   const cached = await cache.match(request);
   const now = Date.now();
   if (cached) {
-    const dateHeader = cached.headers.get('sw-cache-date');
-    if (dateHeader && now - Number(dateHeader) < NEWS_TTL) return cached;
+    const d = cached.headers.get('sw-cache-date');
+    if (d && now - Number(d) < NEWS_TTL) return cached;
   }
   try {
     const fresh = await fetch(request);

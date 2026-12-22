@@ -975,25 +975,4 @@ if (document.readyState === 'loading') {
 } else {
   applySettingsUnified();
 }
-/* ===== THEME BTN UNIFIED ===== */
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('#themeBtn');
-  if (!btn) return;
-  const isLight = document.body.classList.toggle('light');
-  const s = getBakkiSettings();
-  s.theme = isLight ? 'light' : 'dark';
-  localStorage.setItem('bakki-settings', JSON.stringify(s));
-  localStorage.setItem('bakki-theme', s.theme);
-});
-/* ===== LANG BTN UNIFIED ===== */
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('#langBtn');
-  if (!btn) return;
-  const s = getBakkiSettings();
-  const next = s.lang === 'en' ? 'ru' : 'en';
-  s.lang = next;
-  localStorage.setItem('bakki-settings', JSON.stringify(s));
-  localStorage.setItem('bakki-lang', next);
-  btn.textContent = next.toUpperCase();
-  applySettingsUnified();
-});
+
