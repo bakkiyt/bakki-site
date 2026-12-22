@@ -46,9 +46,9 @@ export function renderShell() {
       <header>
         <div class="nav">
           <a class="logo" href="index.html"><span class="logo-mark">B</span>BAKKI</a>
+          <nav class="nav-links" aria-label="Основная навигация">${links}</nav>
           <div class="header-actions">
             <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему" title="Сменить тему">&#9790;</button>
-            ${links}
             <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">&#9776;</button>
             <a href="${YOUTUBE_URL}" target="_blank" rel="noopener" class="btn">Подписаться</a>
           </div>
