@@ -641,3 +641,75 @@ function apiErrorFallback(container, message) {
     </div>
   `;
 }
+/* ===== VIDEOS: ?q= and ?tag= ===== */
+function initVideosSearchParam() {
+  const params = new URLSearchParams(location.search);
+  const q = params.get('q');
+  const tag = params.get('tag');
+  if (!q && !tag) return;
+  const input = document.getElementById('searchInput') || document.querySelector('input[type="search"]');
+  if (input && q) {
+    input.value = q;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  if (tag) {
+    document.querySelectorAll('[data-tag]').forEach(el => {
+      if (el.dataset.tag.toLowerCase() === tag.toLowerCase()) el.click();
+    });
+  }
+}
+if (page === 'videos') initVideosSearchParam();
+/* ===== SIMILAR VIDEOS ===== */
+async function initSimilarVideos(currentId) {
+  const box = document.getElementById('similarVideos');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const all = data.VIDEOS || [];
+    const current = all.find(v => v.id === currentId);
+    if (!current) return;
+    const tags = (current.tags || []).map(t => t.toLowerCase());
+    const similar = all
+      .filter(v => v.id !== currentId)
+      .map(v => ({
+        v,
+        score: (v.tags || []).filter(t => tags.includes(t.toLowerCase())).length
+      }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map(x => x.v);
+    if (!similar.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<h3>Похожие видео</h3><div class="similar-grid">' +
+      similar.map(v => `
+        <a class="similar-card" href="videos.html?video=${v.id}">
+          <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+          <span>${v.title || ''}</span>
+        </a>
+      `).join('') + '</div>';
+  } catch (e) {}
+}
+/* ===== NOW PLAYING ===== */
+async function initNowPlaying() {
+  const box = document.getElementById('nowPlaying');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const np = data.NOW_PLAYING;
+    if (!np) return;
+    box.innerHTML = `
+      <div class="now-playing">
+        <div class="np-cover">
+          <img src="${np.cover || ''}" alt="" loading="lazy" decoding="async">
+        </div>
+        <div class="np-info">
+          <div class="np-label">Сейчас играю</div>
+          <h3 class="np-game">${np.game || ''}</h3>
+          <p class="np-status">${np.status || ''}</p>
+          <p class="np-note">${np.note || ''}</p>
+        </div>
+      </div>
+    `;
+  } catch (e) {}
+}
+if (page === 'home' || page === 'index') initNowPlaying();

@@ -66,3 +66,9 @@ export function formatDuration(total) {
 export function formatViews(n) {
   return (Number(n) || 0).toLocaleString('ru-RU');
 }
+export const NOW_PLAYING = {
+  game: 'Red Dead Redemption 2',
+  status: 'Прохожу сюжет',
+  note: 'Стрим в пятницу 18:00',
+  cover: 'https://img.youtube.com/vi/XveyWFT4PxA/mqdefault.jpg',
+};
