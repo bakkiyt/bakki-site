@@ -946,6 +946,8 @@ if (document.readyState === 'loading') {
 function applyLangNew(lang) {
   const l = (lang === 'en') ? 'en' : 'ru';
   applyI18n(document, l);
+  if (typeof initHeaderExtras === 'function') initHeaderExtras();
+  if (typeof initViewers === 'function') initViewers();
   // Перерисовать шапку/футер с новыми data-i18n
   if (typeof renderShell === 'function') renderShell();
   applyI18n(document, l);
