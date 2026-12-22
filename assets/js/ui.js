@@ -11,6 +11,9 @@ export const NAV_ITEMS = [
   { page: 'nova', href: 'nova.html', label: 'NOVA RP' },
    { page: 'community', href: 'community.html', label: 'Сообщество' },
   { page: 'tags', href: 'tags.html', label: 'Теги' },
+  { page: 'quiz', href: 'quiz.html', label: 'Квиз' },
+  { page: 'profile', href: 'profile.html', label: 'Профиль' },
+   { page: 'tags', href: 'tags.html', label: 'Теги' },
   { page: 'suggest', href: 'suggest.html', label: 'Предложить видео' },
    { page: 'community', href: 'community.html', label: 'Сообщество' },
 ];
@@ -615,4 +618,32 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initFastCursor);
 } else {
   initFastCursor();
+}
+/* ===== WATCH LATER ===== */
+function initWatchLater() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-watch-later]');
+    if (!btn) return;
+    e.preventDefault();
+    const id = btn.dataset.watchLater;
+    if (!id) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('bakki-watch-later') || '[]'); } catch (_) {}
+    const idx = list.indexOf(id);
+    if (idx >= 0) { list.splice(idx, 1); btn.classList.remove('active'); }
+    else { list.push(id); btn.classList.add('active'); }
+    localStorage.setItem('bakki-watch-later', JSON.stringify(list));
+    if (typeof showToast === 'function') showToast(idx >= 0 ? 'Убрано из «Смотреть позже»' : 'Добавлено в «Смотреть позже»');
+  });
+  document.querySelectorAll('[data-watch-later]').forEach(btn => {
+    try {
+      const list = JSON.parse(localStorage.getItem('bakki-watch-later') || '[]');
+      if (list.includes(btn.dataset.watchLater)) btn.classList.add('active');
+    } catch (_) {}
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initWatchLater);
+} else {
+  initWatchLater();
 }

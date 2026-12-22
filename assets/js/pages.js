@@ -825,3 +825,171 @@ async function initTagsCloud() {
   }
 }
 if (page === 'tags') initTagsCloud();
+/* ===== QUIZ ===== */
+const QUIZ_QUESTIONS = [
+  { q: 'В какой игре ты играешь за Генриха из Скалицы?', a: ['Kingdom Come: Deliverance', 'Red Dead Redemption 2', 'The Witcher 3'], correct: 0 },
+  { q: 'Какая игра сломала Bakki (и вас сломает)?', a: ['GTA V', 'Red Dead Redemption 2', 'Cyberpunk 2077'], correct: 1 },
+  { q: 'Что такое NOVA RP?', a: ['Ролевой сервер GTA V', 'Шутер', 'Гонки'], correct: 0 },
+  { q: 'В какой игре есть персонаж Артур Морган?', a: ['RDR2', 'KCD', 'Fallout 4'], correct: 0 },
+  { q: 'Какой жанр у Kingdom Come: Deliverance?', a: ['Хоррор', 'Реалистичная RPG', 'Стратегия'], correct: 1 },
+];
+
+function initQuiz() {
+  const box = document.getElementById('quizBox');
+  if (!box) return;
+  let idx = 0, score = 0;
+  function render() {
+    if (idx >= QUIZ_QUESTIONS.length) {
+      const best = parseInt(localStorage.getItem('bakki-quiz-best') || '0', 10);
+      if (score > best) localStorage.setItem('bakki-quiz-best', String(score));
+      box.innerHTML = `
+        <div class="quiz-result">
+          <h3>Результат: ${score} из ${QUIZ_QUESTIONS.length}</h3>
+          <p>Лучший результат: ${Math.max(score, best)}</p>
+          <button class="chip primary" type="button" id="quizRestart">Пройти ещё раз</button>
+        </div>
+      `;
+      box.querySelector('#quizRestart')?.addEventListener('click', () => { idx = 0; score = 0; render(); });
+      return;
+    }
+    const q = QUIZ_QUESTIONS[idx];
+    box.innerHTML = `
+      <div class="quiz-progress">Вопрос ${idx + 1} из ${QUIZ_QUESTIONS.length}</div>
+      <h3 class="quiz-q">${q.q}</h3>
+      <div class="quiz-options">
+        ${q.a.map((opt, i) => `<button class="quiz-opt" type="button" data-i="${i}">${opt}</button>`).join('')}
+      </div>
+    `;
+    box.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.i, 10);
+        if (i === q.correct) { score++; btn.classList.add('correct'); }
+        else { btn.classList.add('wrong'); box.querySelector(`.quiz-opt[data-i="${q.correct}"]`)?.classList.add('correct'); }
+        box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+        setTimeout(() => { idx++; render(); }, 700);
+      });
+    });
+  }
+  render();
+}
+if (page === 'quiz') initQuiz();
+/* ===== PROFILE PAGE ===== */
+async function initProfilePage() {
+  const box = document.getElementById('profileBox');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const total = (data.VIDEOS || []).length;
+    let watched = [];
+    try { watched = JSON.parse(localStorage.getItem('bakki-watched') || '[]'); } catch (e) {}
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem('bakki-favorites') || '[]'); } catch (e) {}
+    const streak = parseInt(localStorage.getItem('bakki-streak') || '0', 10);
+    const pct = total ? Math.round((watched.length / total) * 100) : 0;
+    box.innerHTML = `
+      <div class="profile-stats">
+        <div class="pstat"><b>${watched.length}</b><span>Просмотрено</span></div>
+        <div class="pstat"><b>${favs.length}</b><span>В избранном</span></div>
+        <div class="pstat"><b>${streak}</b><span>Дней подряд</span></div>
+        <div class="pstat"><b>${pct}%</b><span>Канала</span></div>
+      </div>
+      <div class="profile-progress">
+        <div class="progress-head"><span>Прогресс просмотра</span><span class="progress-pct">${pct}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="profile-actions">
+        <button class="chip" type="button" id="exportProfile">Экспорт профиля (JSON)</button>
+        <button class="chip" type="button" id="resetProfile">Сбросить прогресс</button>
+      </div>
+    `;
+    box.querySelector('#exportProfile')?.addEventListener('click', () => {
+      const dump = { watched, favs, streak, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bakki-profile.json';
+      a.click();
+    });
+    box.querySelector('#resetProfile')?.addEventListener('click', () => {
+      if (!confirm('Сбросить весь прогресс?')) return;
+      ['bakki-watched', 'bakki-favorites', 'bakki-streak', 'bakki-last-visit', 'bakki-quiz-best'].forEach(k => localStorage.removeItem(k));
+      location.reload();
+    });
+  } catch (e) {
+    box.innerHTML = '<p class="empty-note">Не удалось загрузить профиль</p>';
+  }
+}
+if (page === 'profile') initProfilePage();
+/* ===== SHARE BUTTONS ===== */
+function initShareButtons() {
+  const actions = document.querySelector('.player-actions');
+  if (!actions || document.getElementById('shareSocial')) return;
+  const params = new URLSearchParams(location.search);
+  const videoId = params.get('video');
+  if (!videoId) return;
+  const url = `https://bakkiyt.github.io/bakki-site/videos.html?video=${videoId}`;
+  const title = encodeURIComponent(document.getElementById('latest-title')?.textContent || 'Видео Bakki');
+  const wrap = document.createElement('div');
+  wrap.id = 'shareSocial';
+  wrap.className = 'share-social';
+  wrap.innerHTML = `
+    <a class="chip" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${title}" target="_blank" rel="noopener">Telegram</a>
+    <a class="chip" href="https://vk.com/share.php?url=${encodeURIComponent(url)}&title=${title}" target="_blank" rel="noopener">ВК</a>
+    <a class="chip" href="https://wa.me/?text=${title}%20${encodeURIComponent(url)}" target="_blank" rel="noopener">WhatsApp</a>
+    <button class="chip" type="button" id="copyShare">Копировать ссылку</button>
+  `;
+  actions.appendChild(wrap);
+  wrap.querySelector('#copyShare')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); if (typeof showToast === 'function') showToast('Ссылка скопирована'); } catch (_) {}
+  });
+}
+if (page === 'videos') initShareButtons();
+/* ===== CALENDAR EXPORT (.ics) ===== */
+async function initCalendarExport() {
+  const box = document.getElementById('scheduleList') || document.querySelector('.schedule-list');
+  if (!box || document.getElementById('exportIcs')) return;
+  const btn = document.createElement('button');
+  btn.id = 'exportIcs';
+  btn.className = 'chip';
+  btn.type = 'button';
+  btn.textContent = 'Экспорт в календарь (.ics)';
+  box.parentNode.insertBefore(btn, box);
+  btn.addEventListener('click', async () => {
+    try {
+      const data = await import('./data.js');
+      const schedule = data.SCHEDULE || [];
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Bakki//Site//RU',
+        'CALSCALE:GREGORIAN',
+      ];
+      const now = new Date();
+      schedule.forEach((s, i) => {
+        const dayMap = { 'понедельник': 1, 'вторник': 2, 'среда': 3, 'четверг': 4, 'пятница': 5, 'суббота': 6, 'воскресенье': 0 };
+        const dayIdx = Object.keys(dayMap).find(k => (s.day || '').toLowerCase().startsWith(k.slice(0, 3)));
+        if (!dayIdx) return;
+        const target = new Date(now);
+        const diff = (dayMap[dayIdx] - target.getDay() + 7) % 7;
+        target.setDate(target.getDate() + diff);
+        const [h, m] = (s.time || '18:00').split(':').map(Number);
+        target.setHours(h || 18, m || 0, 0, 0);
+        const dt = target.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:bakki-${i}@site`);
+        lines.push(`DTSTART:${dt}`);
+        lines.push(`SUMMARY:${s.note || 'Стрим Bakki'}`);
+        lines.push(`DESCRIPTION:${s.day} ${s.time}`);
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bakki-schedule.ics';
+      a.click();
+      if (typeof showToast === 'function') showToast('Календарь скачан');
+    } catch (e) {}
+  });
+}
+if (page === 'schedule') initCalendarExport();

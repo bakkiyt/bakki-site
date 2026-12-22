@@ -1279,3 +1279,58 @@ h1, h2, h3, .logo, .banner-text, .invite-hero__title{
 @media (hover:none){
   .fast-cursor{display:none}
 }
+/* ===== QUIZ ===== */
+.quiz-box{
+  max-width:640px; margin:0 auto;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:16px; padding:26px 24px;
+}
+.quiz-progress{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px}
+.quiz-q{font-size:18px; font-weight:800; color:var(--text); margin-bottom:16px; line-height:1.4}
+.quiz-options{display:flex; flex-direction:column; gap:10px}
+.quiz-opt{
+  text-align:left; padding:12px 16px;
+  background:var(--panel2); border:1px solid var(--line);
+  color:var(--text); border-radius:10px; cursor:pointer;
+  font-family:'Inter',sans-serif; font-size:14px; font-weight:600;
+  transition:.2s;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--warm1)}
+.quiz-opt.correct{border-color:#4ade80; background:rgba(74,222,128,.12)}
+.quiz-opt.wrong{border-color:#f87171; background:rgba(248,113,113,.12)}
+.quiz-result{text-align:center; padding:20px 0}
+.quiz-result h3{font-size:22px; font-weight:900; color:var(--text); margin-bottom:8px}
+.quiz-result p{color:var(--muted); margin-bottom:18px}
+/* ===== PROFILE ===== */
+.profile-box{
+  max-width:800px; margin:0 auto;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:16px; padding:24px;
+}
+.profile-stats{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));
+  gap:12px; margin-bottom:22px;
+}
+.pstat{
+  text-align:center; padding:16px 10px;
+  background:var(--panel2); border:1px solid var(--line);
+  border-radius:12px;
+}
+.pstat b{display:block; font-size:24px; font-weight:900; color:var(--warm1); font-family:'Unbounded',sans-serif}
+.pstat span{font-size:12px; color:var(--muted)}
+.profile-progress{margin-bottom:22px}
+.profile-actions{display:flex; gap:10px; flex-wrap:wrap}
+/* ===== WATCH LATER ===== */
+[data-watch-later]{
+  background:var(--panel); border:1px solid var(--line);
+  color:var(--text); font-size:12px; font-weight:600;
+  padding:6px 10px; border-radius:8px; cursor:pointer;
+  transition:.2s;
+}
+[data-watch-later]:hover{border-color:var(--warm1); color:var(--warm1)}
+[data-watch-later].active{border-color:var(--warm2); color:var(--warm2); background:rgba(255,195,0,.1)}
+/* ===== SHARE SOCIAL ===== */
+.share-social{
+  display:inline-flex; gap:8px; flex-wrap:wrap;
+  align-items:center;
+}

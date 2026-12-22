@@ -1,4 +1,4 @@
-const CACHE = 'bakki-v44';
+const CACHE = 'bakki-v45';
 const FILES = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const FILES = [
   './community.html',
   './suggest.html',
   './tags.html',
+  './profile.html',
+  './quiz.html',
   './nova.html',
   './404.html',
   './admin.html',
