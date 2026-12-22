@@ -54,11 +54,36 @@ export function renderShell() {
     const socialLinks = SOCIAL.map(s =>
       `<a href="${s.href}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>`
     ).join('');
+    const footerLink = (href, key, label) =>
+      `<a href="${href}" data-i18n="${key}">${escapeHtml(label)}</a>`;
+    const sectionLinks = [
+      footerLink('videos.html', 'nav_videos', 'Видео'),
+      footerLink('shorts.html', 'nav_shorts', 'Shorts'),
+      footerLink('top.html', 'nav_top', 'Топ'),
+      footerLink('about.html', 'nav_about', 'О канале'),
+      footerLink('news.html', 'nav_news', 'Новости'),
+    ].join('');
+    const communityLinks = [
+      footerLink('community.html', 'nav_community', 'Сообщество'),
+      footerLink('support.html', 'nav_support', 'Поддержать'),
+      footerLink('collab.html', 'nav_collab', 'Сотрудничество'),
+      footerLink('contacts.html', 'nav_contacts', 'Контакты'),
+    ].join('');
     footer.innerHTML = `
       <footer>
-        <div class="f-logo">BAKKI</div>
-        <p>&copy; 2026 Bakki &middot; <a href="${YOUTUBE_URL}" target="_blank" rel="noopener">@Bakamoon24</a></p>
-        <div class="footer-links">${socialLinks}</div>
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="f-logo">BAKKI</div>
+            <p class="footer-tagline">Игры, Nova RP, ROB RUN и честные обзоры — без воды.</p>
+            <div class="footer-links">${socialLinks}</div>
+          </div>
+          <nav class="footer-col" aria-label="Разделы">${sectionLinks}</nav>
+          <nav class="footer-col" aria-label="Сообщество">${communityLinks}</nav>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 Bakki &middot; <a href="${YOUTUBE_URL}" target="_blank" rel="noopener">@Bakamoon24</a></p>
+          <p class="footer-note">Неофициальный фан-сайт канала</p>
+        </div>
       </footer>`;
   }
 
