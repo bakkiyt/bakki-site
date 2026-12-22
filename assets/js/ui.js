@@ -853,7 +853,9 @@ function initThemeLangHandlers() {
   document.addEventListener('click', (e) => {
     const themeBtn = e.target.closest('#themeBtn');
     if (themeBtn) {
-      const isLight = document.body.classList.toggle('light');
+      const isLight = !document.documentElement.classList.contains('light');
+      document.documentElement.classList.toggle('light', isLight);
+      document.body.classList.toggle('light', isLight);
       localStorage.setItem('bakki-theme', isLight ? 'light' : 'dark');
       let s = {};
       try { s = JSON.parse(localStorage.getItem('bakki-settings') || '{}'); } catch (_) {}
@@ -927,12 +929,18 @@ function getBakkiSettings() {
 }
 function applySettingsUnified() {
   const s = getBakkiSettings();
-  // Тема
-  if (s.theme === 'light') document.body.classList.add('light');
-  else if (s.theme === 'dark') document.body.classList.remove('light');
+  // Тема. Класс ставится и на <html>, и на <body>: <html> нужен для
+  // раннего применения до загрузки модулей (см. inline-скрипт в <head>),
+  // <body> — для обратной совместимости со старыми селекторами.
+  const setLight = (on) => {
+    document.documentElement.classList.toggle('light', on);
+    document.body.classList.toggle('light', on);
+  };
+  if (s.theme === 'light') setLight(true);
+  else if (s.theme === 'dark') setLight(false);
   else if (s.theme === 'auto') {
     const h = new Date().getHours();
-    document.body.classList.toggle('light', !(h >= 20 || h < 8));
+    setLight(!(h >= 20 || h < 8));
   }
   // Язык
   const lang = s.lang === 'en' ? 'en' : 'ru';

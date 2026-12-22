@@ -52,13 +52,19 @@ const progressBar = document.createElement('div');
 progressBar.className = 'read-progress';
 document.body.appendChild(progressBar);
 
-// 5) Скролл.
-window.addEventListener('scroll', () => {
-  const h = document.documentElement.scrollHeight - window.innerHeight;
-  progressBar.style.width = h > 0 ? `${(window.scrollY / h) * 100}%` : '0';
+// 5) Скролл. Ширину прогресс-бара считает CSS через animation-timeline: scroll()
+// (нулевая цена на main thread), если браузер поддерживает. Иначе — считаем здесь.
+const CSS_SCROLL_TIMELINE = CSS.supports('animation-timeline', 'scroll()');
+const onScroll = () => {
+  if (!CSS_SCROLL_TIMELINE) {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = h > 0 ? `${(window.scrollY / h) * 100}%` : '0';
+  }
   document.querySelector('header')?.classList.toggle('scrolled', window.scrollY > 20);
   document.getElementById('scrollTop')?.classList.toggle('show', window.scrollY > 500);
-}, { passive: true });
+};
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
 document.getElementById('scrollTop')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });

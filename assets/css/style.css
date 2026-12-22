@@ -1,6 +1,29 @@
 /* ===== FONTS ===== */
-/* Geist + Geist Mono (Vercel, лицензия OFL) — дизайн-система nova-rp.site */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..800&display=swap');
+/* Geist + Geist Mono (Vercel, лицензия OFL) — self-host: нет запросов к Google Fonts,
+   нет лишнего round-trip, нет зависимости от внешнего CDN */
+@font-face{
+  font-family:'Geist';
+  src:url('../fonts/geist-400-800.woff2') format('woff2');
+  font-weight:400 800;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:'Geist Mono';
+  src:url('../fonts/geist-mono.woff2') format('woff2');
+  font-weight:400 800;
+  font-style:normal;
+  font-display:swap;
+  unicode-range:U+20-7E,U+A0-BF,U+D7,U+F7,U+2010-2027,U+2030-203A,U+2190-2193,U+20AC,U+2122,U+2212;
+}
+@font-face{
+  font-family:'Geist Mono';
+  src:url('../fonts/geist-mono-cyr.woff2') format('woff2');
+  font-weight:400 800;
+  font-style:normal;
+  font-display:swap;
+  unicode-range:U+401,U+410-44F,U+451,U+20BD,U+2116;
+}
 
 /* ===== ROOT ===== */
 :root{
@@ -29,7 +52,7 @@
   --blue:#2b6cf0; --pink:#e0246b; --orange:#f26a1b;
   --teal:#0fa39a; --green:#1fa05a; --violet:#8a5cc4;
 }
-body.light{
+:root.light,body.light{
   --bg:#faf8f5;
   --bg2:#ffffff;
   --panel:#ffffff;
@@ -46,7 +69,7 @@ body.light{
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;scrollbar-color:#4a453e #000}
-body.light{scrollbar-color:#c9c2b4 #faf8f5}
+:root.light,body.light{scrollbar-color:#c9c2b4 #faf8f5}
 body{
   background:var(--bg);
   color:var(--text);
@@ -64,7 +87,7 @@ body::before{
   background:
     radial-gradient(60% 38% at 50% 0%, rgba(250,200,0,.08), transparent 70%),
     linear-gradient(180deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.92) 100%),
-    url('../img/hero-bg.jpg') center/cover no-repeat;
+    url('../img/hero-bg.webp') center/cover no-repeat;
   pointer-events:none;z-index:0;
 }
 body::after{
@@ -75,8 +98,8 @@ body::after{
     radial-gradient(circle at 1px 1px, rgba(255,255,255,.5) 1px, transparent 0);
   background-size:24px 24px;
 }
-body.light::before{opacity:.3}
-body.light::after{opacity:.015}
+:root.light::before{opacity:.3}
+:root.light::after{opacity:.015}
 ::selection{background:rgba(250,200,0,.35);color:var(--text)}
 body.menu-open{overflow:hidden}
 
@@ -103,7 +126,7 @@ header{
   border-bottom:1px solid var(--line);
   transition:background .3s,border-color .3s;
 }
-body.light header{background:rgba(250,248,245,.85)}
+:root.light header,body.light header{background:rgba(250,248,245,.85)}
 header.scrolled{border-bottom-color:rgba(250,200,0,.35)}
 .nav{
   max-width:var(--container);margin:0 auto;
@@ -197,7 +220,7 @@ header.scrolled{border-bottom-color:rgba(250,200,0,.35)}
   background:
     radial-gradient(70% 90% at 50% 110%, rgba(250,200,0,.16), transparent 60%),
     linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.72) 100%),
-    url('../img/hero-bg.jpg') center/cover no-repeat;
+    url('../img/hero-bg.webp') center/cover no-repeat;
   position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
@@ -823,7 +846,7 @@ footer{
   height:220px;border-radius:18px;
   background:
     linear-gradient(180deg, rgba(10,10,10,.25) 0%, rgba(10,10,10,.65) 100%),
-    url('../img/hero-bg.jpg') center/cover no-repeat;
+    url('../img/hero-bg.webp') center/cover no-repeat;
   position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 24px 60px rgba(0,0,0,.65);
@@ -840,7 +863,7 @@ footer{
   position:absolute;inset:0;
   background:
     linear-gradient(180deg, rgba(10,10,10,.55) 0%, rgba(10,10,10,.92) 100%),
-    url('../img/hero-bg.jpg') center/cover no-repeat;
+    url('../img/hero-bg.webp') center/cover no-repeat;
   pointer-events:none;
 }
 .invite-hero__bg::after{
@@ -921,7 +944,7 @@ footer{
   height:220px;border-radius:18px;
   background:
     linear-gradient(180deg, rgba(10,10,10,.25) 0%, rgba(10,10,10,.65) 100%),
-    url('../img/hero-bg.jpg') center/cover no-repeat;
+    url('../img/hero-bg.webp') center/cover no-repeat;
   position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 24px 60px rgba(0,0,0,.65);
@@ -1189,7 +1212,7 @@ img[loading="lazy"]:not([data-loading]){opacity:1}
   z-index:95;
   justify-content:space-around;
 }
-body.light .bottom-nav{background:rgba(255,255,255,.96)}
+:root.light .bottom-nav,body.light .bottom-nav{background:rgba(255,255,255,.96)}
 .bn-item{
   flex:1;
   display:flex; flex-direction:column; align-items:center; gap:2px;
@@ -1569,4 +1592,114 @@ body.no-progress .progress-box{display:none!important}
   max-width:var(--container); margin:0 auto;
   background:var(--panel); border:1px solid var(--line);
   border-radius:var(--r); padding:22px;
+}
+/* ============================================================
+   СОВРЕМЕННЫЕ ВОЗМОЖНОСТИ
+   Всё ниже — прогрессивные улучшения: на старых браузерах
+   просто не применяется, вёрстка не ломается.
+   ============================================================ */
+
+/* --- Палитра акцентов секций (как у nova-rp.site) --- */
+:root{
+  --acc-nova:#8a5cc4;   /* NOVA RP */
+  --acc-horror:#c81d2f; /* хорроры */
+  --acc-rp:#0fa39a;     /* RP-контент */
+  --acc-live:#f26a1b;   /* стримы */
+}
+.sec-tag[data-accent="nova"]{color:var(--acc-nova)}
+.sec-tag[data-accent="horror"]{color:var(--acc-horror)}
+.sec-tag[data-accent="rp"]{color:var(--acc-rp)}
+.sec-tag[data-accent="live"]{color:var(--acc-live)}
+
+/* --- View Transitions: плавные переходы между страницами MPA --- */
+@view-transition{navigation:auto}
+::view-transition-old(root),
+::view-transition-new(root){
+  animation-duration:.22s;
+  animation-timing-function:cubic-bezier(.2,.7,.2,1);
+}
+::view-transition-old(root){animation-name:vt-out}
+::view-transition-new(root){animation-name:vt-in}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* --- Прогресс чтения на scroll-timeline: ноль JS на main thread --- */
+@keyframes read-progress-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@supports (animation-timeline:scroll()){
+  .read-progress{
+    width:100%;
+    transform-origin:0 50%;
+    transform:scaleX(0);
+    transition:none;
+    animation:read-progress-grow linear both;
+    animation-timeline:scroll(root block);
+  }
+}
+
+/* --- Reveal на scroll-driven анимациях вместо IntersectionObserver --- */
+@supports (animation-timeline:view()){
+  .reveal:not(.visible){
+    animation:reveal-in .8s cubic-bezier(.2,.7,.2,1) both;
+    animation-timeline:view();
+    animation-range:entry 0% entry 60%;
+  }
+}
+@keyframes reveal-in{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:none}
+}
+
+/* --- Контейнерные запросы: карточка реагирует на ширину своей колонки --- */
+.video-grid,.news-grid,.shorts-row,.top-grid{container-type:inline-size}
+@container (max-width:340px){
+  .video-body{padding:12px}
+  .video-body h3{font-size:14px}
+  .video-meta{font-size:11.5px}
+}
+@container (min-width:520px){
+  .video-body h3{font-size:17px}
+}
+
+/* --- Micro-interactions --- */
+.btn,.chip,.footer-links a,.tag-chip{
+  transition:background .2s var(--ease),color .2s var(--ease),
+             border-color .2s var(--ease),scale .15s var(--ease),
+             translate .2s var(--ease);
+}
+.btn:active,.chip:active,.tag-chip:active{scale:.97}
+.video:hover,.news-card:hover,.stat:hover,.short:hover,.top-card:hover{
+  translate:0 -3px;
+}
+.video,.news-card,.short,.top-card{
+  transition:translate .25s var(--ease),border-color .25s var(--ease),
+             box-shadow .25s var(--ease);
+}
+@media (hover:hover){
+  .video:hover,.news-card:hover,.short:hover,.top-card:hover{
+    box-shadow:0 12px 32px rgba(0,0,0,.35);
+  }
+}
+
+/* --- Формы: тёмная схема и аккуратный фокус --- */
+input,select,textarea{color-scheme:dark}
+:root.light input,:root.light select,:root.light textarea{color-scheme:light}
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--warm1);outline-offset:2px;
+}
+
+/* --- Типографика --- */
+p{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+.stat b,.sec-title,.banner-text{font-variant-numeric:tabular-nums}
+
+/* --- Плавность для пользователей без требования Motion --- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+  .reveal{opacity:1!important;transform:none!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
 }

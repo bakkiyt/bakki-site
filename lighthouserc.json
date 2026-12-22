@@ -1,0 +1,32 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "https://bakkiyt.github.io/bakki-site/",
+        "https://bakkiyt.github.io/bakki-site/videos.html",
+        "https://bakkiyt.github.io/bakki-site/about.html"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 300 }],
+        "interactive": ["error", { "maxNumericValue": 3800 }],
+        "color-contrast": "error",
+        "meta-description": "error",
+        "http-status-code": "error",
+        "is-crawlable": "error",
+        "image-alt": "error",
+        "html-has-lang": "error"
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}
