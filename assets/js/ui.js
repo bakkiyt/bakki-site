@@ -9,8 +9,6 @@ export const NAV_ITEMS = [
   { page: 'support',   href: 'support.html',   label: 'Поддержать' },
   { page: 'collab',    href: 'collab.html',    label: 'Сотрудничество' },
   { page: 'nova', href: 'nova.html', label: 'NOVA RP' },
-   { page: 'community', href: 'community.html', label: 'Сообщество' },
-  { page: 'tags', href: 'tags.html', label: 'Теги' },
   { page: 'quiz', href: 'quiz.html', label: 'Квиз' },
   { page: 'profile', href: 'profile.html', label: 'Профиль' },
    { page: 'tags', href: 'tags.html', label: 'Теги' },
@@ -765,7 +763,7 @@ const I18N = {
     home: 'Home', videos: 'Videos', shorts: 'Shorts', top: 'Top',
     about: 'About', news: 'News', schedule: 'Schedule',
     support: 'Support', collab: 'Collaboration', community: 'Community',
-    search: 'Search...', lucky: 'I'm feeling lucky', backToTop: 'Back to top',
+    search: 'Search...', lucky: "I'm feeling lucky", backToTop: 'Back to top',
   },
 };
 function initLangSwitcher() {
