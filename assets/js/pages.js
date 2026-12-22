@@ -1203,3 +1203,57 @@ async function initThanks() {
   }
 }
 if (page === 'thanks') initThanks();
+/* ===== SETTINGS PAGE FIX ===== */
+function initSettingsPageFixed() {
+  const box = document.getElementById('settingsBox');
+  if (!box) return;
+  const s = Object.assign({ theme: 'dark', lang: 'ru', cursor: 'fast', animations: true, miniPlayer: true, showProgress: true }, getBakkiSettings());
+  function row(label, key, options) {
+    const cur = s[key];
+    return `<div class="set-row">
+      <div class="set-label">${label}</div>
+      <div class="set-options">
+        ${options.map(o => `<button class="set-opt ${cur === o.value ? 'active' : ''}" data-key="${key}" data-value="${o.value}">${o.label}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+  box.innerHTML = `
+    ${row('Тема', 'theme', [{ value: 'dark', label: 'Тёмная' }, { value: 'light', label: 'Светлая' }, { value: 'auto', label: 'Авто' }])}
+    ${row('Язык', 'lang', [{ value: 'ru', label: 'Русский' }, { value: 'en', label: 'English' }])}
+    ${row('Курсор', 'cursor', [{ value: 'fast', label: 'Акцентный' }, { value: 'system', label: 'Системный' }])}
+    ${row('Анимации', 'animations', [{ value: true, label: 'Вкл' }, { value: false, label: 'Выкл' }])}
+    ${row('Мини-плеер', 'miniPlayer', [{ value: true, label: 'Вкл' }, { value: false, label: 'Выкл' }])}
+    ${row('Прогресс просмотра', 'showProgress', [{ value: true, label: 'Показывать' }, { value: false, label: 'Скрыть' }])}
+    <div class="set-actions">
+      <button class="chip" id="resetProgress">Сбросить прогресс</button>
+      <button class="chip" id="resetSettings">Сбросить настройки</button>
+    </div>
+  `;
+  box.addEventListener('click', (e) => {
+    const btn = e.target.closest('.set-opt');
+    if (btn) {
+      const key = btn.dataset.key;
+      let val = btn.dataset.value;
+      if (val === 'true') val = true;
+      else if (val === 'false') val = false;
+      s[key] = val;
+      localStorage.setItem('bakki-settings', JSON.stringify(s));
+      if (typeof applySettingsUnified === 'function') applySettingsUnified();
+      box.querySelectorAll(`.set-opt[data-key="${key}"]`).forEach(b => b.classList.toggle('active', b.dataset.value === btn.dataset.value));
+    }
+    if (e.target.id === 'resetProgress') {
+      if (!confirm('Сбросить прогресс просмотров?')) return;
+      ['bakki-watched', 'bakki-favorites', 'bakki-streak', 'bakki-last-visit', 'bakki-quiz-best'].forEach(k => localStorage.removeItem(k));
+      if (typeof showToast === 'function') showToast('Прогресс сброшен');
+    }
+    if (e.target.id === 'resetSettings') {
+      if (!confirm('Сбросить все настройки?')) return;
+      localStorage.removeItem('bakki-settings');
+      location.reload();
+    }
+  });
+}
+if (document.body.dataset.page === 'settings') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSettingsPageFixed);
+  else initSettingsPageFixed();
+}

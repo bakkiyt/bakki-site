@@ -270,7 +270,7 @@ if (document.readyState === 'loading') {
   initLuckyButton();
 }
 /* ===== AUTO THEME BY TIME ===== */
-function initAutoTheme() {
+function /* initAutoTheme disabled */ {
   const saved = localStorage.getItem('bakki-theme');
   if (saved === 'dark' || saved === 'light') return; // пользователь выбрал вручную
   const hour = new Date().getHours();
@@ -280,7 +280,7 @@ function initAutoTheme() {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initAutoTheme);
 } else {
-  initAutoTheme();
+  /* initAutoTheme disabled */;
 }
 /* ===== SHARE FAVORITES ===== */
 function initShareFavorites() {
@@ -946,3 +946,54 @@ if (document.readyState === 'loading') {
 } else {
   initI18nOnLoad();
 }
+/* ===== UNIFIED SETTINGS APPLY ===== */
+function getBakkiSettings() {
+  try { return JSON.parse(localStorage.getItem('bakki-settings') || '{}'); } catch (e) { return {}; }
+}
+function applySettingsUnified() {
+  const s = getBakkiSettings();
+  // Тема
+  if (s.theme === 'light') document.body.classList.add('light');
+  else if (s.theme === 'dark') document.body.classList.remove('light');
+  else if (s.theme === 'auto') {
+    const h = new Date().getHours();
+    document.body.classList.toggle('light', !(h >= 20 || h < 8));
+  }
+  // Язык
+  const lang = s.lang === 'en' ? 'en' : 'ru';
+  if (typeof applyI18n === 'function') applyI18n(document, lang);
+  document.documentElement.lang = lang;
+  // Курсор / анимации / мини-плеер / прогресс
+  document.body.classList.toggle('no-custom-cursor', s.cursor === 'system');
+  document.body.classList.toggle('no-anim', s.animations === false);
+  document.body.classList.toggle('no-miniplayer', s.miniPlayer === false);
+  document.body.classList.toggle('no-progress', s.showProgress === false);
+}
+window.applySettingsUnified = applySettingsUnified;
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', applySettingsUnified);
+} else {
+  applySettingsUnified();
+}
+/* ===== THEME BTN UNIFIED ===== */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#themeBtn');
+  if (!btn) return;
+  const isLight = document.body.classList.toggle('light');
+  const s = getBakkiSettings();
+  s.theme = isLight ? 'light' : 'dark';
+  localStorage.setItem('bakki-settings', JSON.stringify(s));
+  localStorage.setItem('bakki-theme', s.theme);
+});
+/* ===== LANG BTN UNIFIED ===== */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#langBtn');
+  if (!btn) return;
+  const s = getBakkiSettings();
+  const next = s.lang === 'en' ? 'ru' : 'en';
+  s.lang = next;
+  localStorage.setItem('bakki-settings', JSON.stringify(s));
+  localStorage.setItem('bakki-lang', next);
+  btn.textContent = next.toUpperCase();
+  applySettingsUnified();
+});
