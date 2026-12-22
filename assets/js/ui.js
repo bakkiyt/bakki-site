@@ -393,3 +393,123 @@ if (document.readyState === 'loading') {
 } else {
   initCounters();
 }
+/* ===== MOBILE BOTTOM NAV ===== */
+function initBottomNav() {
+  if (window.innerWidth > 800) return;
+  if (document.getElementById('bottomNav')) return;
+  const page = document.body.dataset.page || 'home';
+  const items = [
+    { page: 'home', href: 'index.html', label: 'Главная', icon: '⌂' },
+    { page: 'videos', href: 'videos.html', label: 'Видео', icon: '▶' },
+    { page: 'shorts', href: 'shorts.html', label: 'Shorts', icon: '⚡' },
+    { page: 'top', href: 'top.html', label: 'Топ', icon: '★' },
+  ];
+  const nav = document.createElement('nav');
+  nav.id = 'bottomNav';
+  nav.className = 'bottom-nav';
+  nav.setAttribute('aria-label', 'Мобильная навигация');
+  nav.innerHTML = items.map(i => `
+    <a href="${i.href}" class="bn-item ${page === i.page ? 'active' : ''}">
+      <span class="bn-icon">${i.icon}</span>
+      <span class="bn-label">${i.label}</span>
+    </a>
+  `).join('') + `
+    <button class="bn-item" type="button" id="bnMenu">
+      <span class="bn-icon">☰</span>
+      <span class="bn-label">Меню</span>
+    </button>
+  `;
+  document.body.appendChild(nav);
+  nav.querySelector('#bnMenu')?.addEventListener('click', () => {
+    document.querySelector('.burger')?.click();
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBottomNav);
+} else {
+  initBottomNav();
+}
+/* ===== HOVER PREVIEW ===== */
+function initHoverPreview() {
+  if (window.matchMedia('(hover: none)').matches) return;
+  document.addEventListener('mouseover', (e) => {
+    const card = e.target.closest('[data-video-id]');
+    if (!card || card.dataset.previewing) return;
+    const id = card.dataset.videoId;
+    if (!id) return;
+    card.dataset.previewing = '1';
+    const img = card.querySelector('img');
+    if (!img) return;
+    const oldSrc = img.src;
+    const timer = setTimeout(() => {
+      img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      img.dataset.orig = oldSrc;
+    }, 400);
+    card.addEventListener('mouseleave', () => {
+      clearTimeout(timer);
+      if (img.dataset.orig) { img.src = img.dataset.orig; delete img.dataset.orig; }
+      delete card.dataset.previewing;
+    }, { once: true });
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initHoverPreview);
+} else {
+  initHoverPreview();
+}
+/* ===== CUSTOM CURSOR ===== */
+function initCustomCursor() {
+  if (window.matchMedia('(hover: none)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dot = document.createElement('div');
+  dot.className = 'cursor-dot';
+  const ring = document.createElement('div');
+  ring.className = 'cursor-ring';
+  document.body.appendChild(dot);
+  document.body.appendChild(ring);
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px)`;
+  });
+  function loop() {
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(loop);
+  }
+  loop();
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest('a, button, .chip, .playlist-item, .video-card')) {
+      ring.classList.add('cursor-hover');
+    } else {
+      ring.classList.remove('cursor-hover');
+    }
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCustomCursor);
+} else {
+  initCustomCursor();
+}
+/* ===== PARALLAX BANNER ===== */
+function initParallax() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const banner = document.querySelector('.banner');
+  if (!banner) return;
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = Math.min(window.scrollY, 400);
+      banner.style.transform = `translateY(${y * 0.12}px)`;
+      ticking = false;
+    });
+  }, { passive: true });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initParallax);
+} else {
+  initParallax();
+}

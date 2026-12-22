@@ -713,3 +713,30 @@ async function initNowPlaying() {
   } catch (e) {}
 }
 if (page === 'home' || page === 'index') initNowPlaying();
+/* ===== SWIPE BETWEEN VIDEOS ===== */
+function initSwipeVideos() {
+  const main = document.querySelector('.video-player, .player-frame, #playerFrame');
+  if (!main) return;
+  let startX = 0, startY = 0;
+  main.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  main.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 50) return;
+    const params = new URLSearchParams(location.search);
+    const currentId = params.get('video');
+    if (!currentId) return;
+    import('./data.js').then(data => {
+      const vids = data.VIDEOS || [];
+      const idx = vids.findIndex(v => v.id === currentId);
+      if (idx < 0) return;
+      const next = dx < 0 ? idx + 1 : idx - 1;
+      if (next < 0 || next >= vids.length) return;
+      window.location.href = `videos.html?video=${vids[next].id}`;
+    });
+  }, { passive: true });
+}
+if (page === 'videos') initSwipeVideos();
