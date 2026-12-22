@@ -187,7 +187,7 @@ async function initHome() {
   });
 
   if (pollBox) {
-    const voted = localStorage.getItem('poll_vote');
+    const voted = localStorage.getItem('bakki-poll-vote');
     pollBox.innerHTML = `<h3>${escapeHtml(POLL.question)}</h3><div class="poll-options"></div><div class="poll-note">${voted != null ? 'Спасибо за голос!' : 'Выбери вариант'}</div>`;
     const opts = pollBox.querySelector('.poll-options');
     POLL.options.forEach((o, i) => {
@@ -197,8 +197,8 @@ async function initHome() {
       btn.innerHTML = `<span>${escapeHtml(o)}</span>`;
       if (String(voted) === String(i)) btn.innerHTML += '<span class="poll-check" aria-hidden="true">&#10003;</span>';
       btn.addEventListener('click', () => {
-        if (localStorage.getItem('poll_vote') != null) return;
-        localStorage.setItem('poll_vote', String(i));
+        if (localStorage.getItem('bakki-poll-vote') != null) return;
+        localStorage.setItem('bakki-poll-vote', String(i));
         pollBox.querySelector('.poll-note').textContent = 'Спасибо за голос!';
         opts.querySelectorAll('.poll-option').forEach((b, j) => { if (j === i) b.classList.add('voted'); });
         btn.innerHTML += '<span class="poll-check" aria-hidden="true">&#10003;</span>';

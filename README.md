@@ -8,7 +8,7 @@ Telegram: https://t.me/BakkiYT
 Discord: https://discord.gg/mAgJhSRs59
 
 Что внутри:
-9 страниц (MPA): главная, видео, shorts, топ, о канале, новости, расписание, поддержать, сотрудничество, сообщество + 404.
+27 страниц (MPA): главная, видео, shorts, топ, о канале, новости, расписание, поддержать, сотрудничество, сообщество + 404.
 Тёмная/светлая тема — системная по умолчанию, запоминается в localStorage.
 Плеер YouTube через iframe + плейлист + «Похожие видео».
 «Мне повезёт» — случайное видео (исключая текущее).
@@ -19,7 +19,7 @@ Shorts — вертикальный плеер прямо на странице.
 Опрос «Что смотреть дальше?» — в localStorage.
 Форма связи через Web3Forms → письмо на почту.
 Комментарии через Giscus (GitHub Discussions).
-RSS-лента feed.xml для новостей.
+RSS-лента videos.xml для новостей.
 PWA: manifest.json, sw.js, иконки 192/512.
 SEO: Schema.org (Person, WebSite, ItemList, FAQPage, Organization), Open Graph, sitemap.xml, robots.txt.
 Аналитика: Яндекс.Метрика + 5 целей (click_youtube, click_watch_yt, theme_toggle, contact_submit, click_video).
@@ -43,7 +43,7 @@ manifest.json — PWA-манифест
 sw.js — Service Worker (кэш v6)
 robots.txt — закрывает ?video= от индексации
 sitemap.xml — карта сайта
-feed.xml — RSS-лента новостей
+videos.xml — RSS-лента новостей
 assets/icon-192.png
 assets/icon-512.png
 assets/css/style.css
@@ -80,7 +80,7 @@ SCHEDULE — расписание.
 POLL — опрос на главной.
 PARTNERS — партнёры.
 После правок:
-1. Увеличь версию кэша в sw.js (bakki-v6 → bakki-v7).
+1. Увеличь версию кэша в sw.js (например, bakki-v61 → bakki-v62).
 2. Закоммить и запушь.
 3. Сбрось Service Worker в браузере (F12 → Console):
 navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));

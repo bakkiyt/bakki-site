@@ -41,7 +41,7 @@ window.addEventListener('bakki:theme', () => syncThemeChrome());
 if (matchMedia('(prefers-color-scheme: light)').addEventListener) {
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => {
     if (!getTheme()) {
-      document.body.classList.toggle('light', document.body.classList.contains('light'));
+      document.body.classList.toggle('light', e.matches);
       syncThemeChrome();
     }
   });

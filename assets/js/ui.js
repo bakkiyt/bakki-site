@@ -80,26 +80,6 @@ export function renderShell() {
     document.body.appendChild(st);
   }
 }
-/* ===== BACK TO TOP ===== */
-function initBackToTop() {
-  if (document.getElementById('backToTop')) return;
-  const btn = document.createElement('button');
-  btn.id = 'backToTop';
-  btn.className = 'back-to-top';
-  btn.type = 'button';
-  btn.setAttribute('aria-label', 'Наверх');
-  btn.innerHTML = '↑';
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  document.body.appendChild(btn);
-  window.addEventListener('scroll', () => {
-    btn.classList.toggle('visible', window.scrollY > 300);
-  }, { passive: true });
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initBackToTop);
-} else {
-  initBackToTop();
-}
 /* ===== GLOBAL SEARCH ===== */
 function initGlobalSearch() {
   const actions = document.querySelector('.header-actions');
@@ -894,35 +874,11 @@ function translateShell(lang) {
   });
   document.documentElement.lang = lang;
 }
-/* ===== VIEWERS COUNTER ===== */
-function initViewers() {
-  const actions = document.querySelector('.header-actions');
-  if (!actions || document.getElementById('viewersCount')) return;
-  const span = document.createElement('span');
-  span.id = 'viewersCount';
-  span.className = 'viewers-count';
-  actions.insertBefore(span, actions.firstChild);
-  function update() {
-    const h = new Date().getHours();
-    const base = (h >= 18 && h <= 23) ? 12 : 4;
-    const n = base + Math.floor(Math.random() * 6);
-    span.textContent = `👁 ${n}`;
-    span.title = 'Сейчас на сайте';
-  }
-  update();
-  setInterval(update, 60000);
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initViewers);
-} else {
-  initViewers();
-}
 /* ===== APPLY LANG (i18n.js) ===== */
 function applyLangNew(lang) {
   const l = (lang === 'en') ? 'en' : 'ru';
   applyI18n(document, l);
   if (typeof initHeaderExtras === 'function') initHeaderExtras();
-  if (typeof initViewers === 'function') initViewers();
   // Перерисовать шапку/футер с новыми data-i18n
   if (typeof renderShell === 'function') renderShell();
   applyI18n(document, l);

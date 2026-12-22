@@ -1,5 +1,7 @@
 import { CONTENT } from './content.js';
 
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 const OWNER = 'bakkiyt';
 const REPO = 'bakki-site';
 const PATH = 'assets/js/content.js';
@@ -56,8 +58,8 @@ function renderPosts(list){
       <header><b>#${i+1}</b>
         <button class="admin-btn danger" data-remove="${i}">Удалить</button>
       </header>
-      <div class="admin-row"><input data-field="date" value="${p.date}"></div>
-      <div class="admin-row"><input data-field="title" value="${p.title}"></div>
+      <div class="admin-row"><input data-field="date" value="${esc(p.date)}"></div>
+      <div class="admin-row"><input data-field="title" value="${esc(p.title)}"></div>
       <div class="admin-row"><textarea data-field="text">${p.text}</textarea></div>`;
     el.querySelector('[data-remove]').addEventListener('click', () => {
       list.splice(i, 1); renderPosts(list);
@@ -73,14 +75,14 @@ function renderVideos(list){
     const el = document.createElement('div');
     el.className = 'admin-item';
     el.innerHTML = `
-      <header><b>#${i+1} · ${v.id}</b>
+      <header><b>#${i+1} · ${esc(v.id)}</b>
         <button class="admin-btn danger" data-remove="${i}">Удалить</button>
       </header>
-      <div class="admin-row"><input data-field="id" value="${v.id}"></div>
-      <div class="admin-row"><input data-field="title" value="${v.title}"></div>
-      <div class="admin-row"><input data-field="desc" value="${v.desc||''}"></div>
-      <div class="admin-row"><input data-field="published" value="${v.published||''}"></div>
-      <div class="admin-row"><input data-field="tags" value="${(v.tags||[]).join(', ')}"></div>`;
+      <div class="admin-row"><input data-field="id" value="${esc(v.id)}"></div>
+      <div class="admin-row"><input data-field="title" value="${esc(v.title)}"></div>
+      <div class="admin-row"><input data-field="desc" value="${esc(v.desc||'')}"></div>
+      <div class="admin-row"><input data-field="published" value="${esc(v.published||'')}"></div>
+      <div class="admin-row"><input data-field="tags" value="${esc((v.tags||[]).join(', '))}"></div>`;
     el.querySelector('[data-remove]').addEventListener('click', () => {
       list.splice(i, 1); renderVideos(list);
     });
@@ -98,8 +100,8 @@ function renderTimeline(list){
       <header><b>#${i+1}</b>
         <button class="admin-btn danger" data-remove="${i}">Удалить</button>
       </header>
-      <div class="admin-row"><input data-field="year" value="${t.year}"></div>
-      <div class="admin-row"><input data-field="text" value="${t.text}"></div>`;
+      <div class="admin-row"><input data-field="year" value="${esc(t.year)}"></div>
+      <div class="admin-row"><input data-field="text" value="${esc(t.text)}"></div>`;
     el.querySelector('[data-remove]').addEventListener('click', () => {
       list.splice(i, 1); renderTimeline(list);
     });
@@ -117,7 +119,7 @@ function renderGallery(list){
       <header><b>#${i+1}</b>
         <button class="admin-btn danger" data-remove="${i}">Удалить</button>
       </header>
-      <div class="admin-row"><input data-field="url" value="${g}"></div>`;
+      <div class="admin-row"><input data-field="url" value="${esc(g)}"></div>`;
     el.querySelector('[data-remove]').addEventListener('click', () => {
       list.splice(i, 1); renderGallery(list);
     });
@@ -135,9 +137,9 @@ function renderPartners(list){
       <header><b>#${i+1}</b>
         <button class="admin-btn danger" data-remove="${i}">Удалить</button>
       </header>
-      <div class="admin-row"><input data-field="name" value="${p.name}"></div>
-      <div class="admin-row"><input data-field="desc" value="${p.desc||''}"></div>
-      <div class="admin-row"><input data-field="url" value="${p.url||''}"></div>`;
+      <div class="admin-row"><input data-field="name" value="${esc(p.name)}"></div>
+      <div class="admin-row"><input data-field="desc" value="${esc(p.desc||'')}"></div>
+      <div class="admin-row"><input data-field="url" value="${esc(p.url||'')}"></div>`;
     el.querySelector('[data-remove]').addEventListener('click', () => {
       list.splice(i, 1); renderPartners(list);
     });
