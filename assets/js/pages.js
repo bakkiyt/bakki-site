@@ -127,7 +127,7 @@ async function initHome() {
       const a = document.createElement('a');
       a.className = 'related-card';
       a.href = `?video=${v.id}`;
-      a.innerHTML = `<img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt=""><span>${escapeHtml(v.title)}</span>`;
+      a.innerHTML = `<img loading="lazy" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt=""><span>${escapeHtml(v.title)}</span>`;
       a.addEventListener('click', (e) => {
         e.preventDefault();
         setLatest(v, true);
@@ -150,7 +150,7 @@ async function initHome() {
       item.className = 'playlist-item' + (w ? ' watched' : '') + (v.id === activeId ? ' active' : '');
       item.setAttribute('aria-label', 'Смотреть: ' + v.title);
       item.innerHTML = `
-        <span class="playlist-thumb"><img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt=""></span>
+        <span class="playlist-thumb"><img loading="lazy" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt=""></span>
         <span class="playlist-info">
           <span class="playlist-title">${w ? '<span class="watched-dot" aria-hidden="true"></span>' : ''}${escapeHtml(v.title)}</span>
           <span class="playlist-meta">${escapeHtml(v.author)} &middot; ${formatDate(v.published)}</span>
@@ -221,7 +221,7 @@ function renderVideoCard(v, onFavToggle) {
   a.innerHTML = `
     <div class="thumb">
       ${w ? '<span class="watched-badge">&#10003;</span>' : ''}
-      <img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt="${escapeHtml(v.title)}">
+      <img loading="lazy" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt="${escapeHtml(v.title)}">
       ${v.duration ? `<span class="dur">${formatDuration(v.duration)}</span>` : ''}
     </div>
     <div class="video-body">
@@ -391,7 +391,7 @@ async function initShorts() {
     a.href = `https://youtu.be/${s.id}`;
     a.setAttribute('aria-label', s.snippet?.title || '');
     a.innerHTML = `
-      <div class="short-thumb"><img loading="lazy" decoding="async" src="${ytThumb(s.id)}" alt="${escapeHtml(s.snippet?.title || '')}"></div>
+      <div class="short-thumb"><img loading="lazy" decoding="async" width="180" height="320" src="${ytThumb(s.id)}" alt="${escapeHtml(s.snippet?.title || '')}"></div>
       <div class="short-body"><h4>${escapeHtml(s.snippet?.title || '')}</h4><span>${escapeHtml(s.snippet?.channelTitle || '')} &middot; ${formatDate(s.snippet?.publishedAt)}</span></div>`;
     a.addEventListener('click', (e) => { e.preventDefault(); playShort(s, a); });
     row.appendChild(a);
@@ -419,7 +419,7 @@ async function initTop() {
       a.innerHTML = `
         <span class="top-badge">#${i + 1}</span>
         <div class="thumb">
-          <img loading="lazy" decoding="async" src="${ytThumb(v.id)}" alt="${escapeHtml(v.snippet?.title || '')}">
+          <img loading="lazy" decoding="async" width="320" height="180" src="${ytThumb(v.id)}" alt="${escapeHtml(v.snippet?.title || '')}">
           ${dur ? `<span class="dur">${dur}</span>` : ''}
         </div>
         <div class="video-body">
@@ -444,7 +444,7 @@ function initAbout() {
   }
   const g = document.getElementById('gallery');
   if (g) {
-    g.innerHTML = GALLERY.map((src) => `<img loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="Скриншот" data-full="${escapeHtml(src)}">`).join('');
+    g.innerHTML = GALLERY.map((src) => `<img loading="lazy" decoding="async" width="320" height="200" src="${escapeHtml(src)}" alt="Скриншот" data-full="${escapeHtml(src)}">`).join('');
     g.querySelectorAll('img').forEach((img) => {
       img.addEventListener('click', () => {
         const lb = document.getElementById('lightbox');
@@ -459,7 +459,7 @@ function initAbout() {
   if (eq) eq.innerHTML = EQUIPMENT.map((e) => `<div class="equip-item"><b>${escapeHtml(e.name)}</b><span>${escapeHtml(e.value)}</span></div>`).join('');
 
   const fg = document.getElementById('favorite-games');
-  if (fg) fg.innerHTML = FAVORITE_GAMES.map((g) => `<a class="game-card" href="https://www.youtube.com/@Bakamoon24/videos" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}"><span>${escapeHtml(g.title)}</span></a>`).join('');
+  if (fg) fg.innerHTML = FAVORITE_GAMES.map((g) => `<a class="game-card" href="https://www.youtube.com/@Bakamoon24/videos" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="320" height="180" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}"><span>${escapeHtml(g.title)}</span></a>`).join('');
 
   const pt = document.getElementById('partners');
   if (pt) pt.innerHTML = PARTNERS.map((p) => `<a class="partner-card" href="${escapeHtml(p.url)}" target="_blank" rel="noopener"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.desc)}</span></a>`).join('');
@@ -557,7 +557,7 @@ async function initErrorPage() {
         popular.innerHTML = '<h3>Популярное</h3><div class="error-popular-grid">' +
           vids.map(v => `
             <a class="error-pop-card" href="videos.html?video=${v.id}">
-              <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+              <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180">
               <span>${v.title || ''}</span>
             </a>
           `).join('') + '</div>';
@@ -683,7 +683,7 @@ async function initSimilarVideos(currentId) {
     box.innerHTML = '<h3>Похожие видео</h3><div class="similar-grid">' +
       similar.map(v => `
         <a class="similar-card" href="videos.html?video=${v.id}">
-          <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+          <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180">
           <span>${v.title || ''}</span>
         </a>
       `).join('') + '</div>';
@@ -700,7 +700,7 @@ async function initNowPlaying() {
     box.innerHTML = `
       <div class="now-playing">
         <div class="np-cover">
-          <img src="${np.cover || ''}" alt="" loading="lazy" decoding="async">
+          <img src="${np.cover || ''}" alt="" loading="lazy" decoding="async" width="320" height="180">
         </div>
         <div class="np-info">
           <div class="np-label">Сейчас играю</div>
@@ -1061,7 +1061,7 @@ function initGuessGame() {
     const it = GUESS_ITEMS[idx];
     box.innerHTML = `
       <div class="quiz-progress">Скриншот ${idx + 1} из ${GUESS_ITEMS.length}</div>
-      <img class="guess-img" src="https://img.youtube.com/vi/${it.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+      <img class="guess-img" src="https://img.youtube.com/vi/${it.id}/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180">
       <div class="quiz-options">
         ${it.options.map(o => `<button class="quiz-opt" type="button" data-o="${o}">${o}</button>`).join('')}
       </div>

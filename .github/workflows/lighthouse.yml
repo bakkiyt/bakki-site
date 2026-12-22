@@ -12,10 +12,27 @@ jobs:
   lighthouse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      # Pages пересобирается параллельно с этим workflow (~45s). Без ожидания
+      # Lighthouse может замерить предыдущую версию сайта и дать ложный результат.
+      - name: Wait for Pages deploy
+        run: |
+          URL="https://bakkiyt.github.io/bakki-site/"
+          for i in $(seq 1 36); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+            if [ "$code" = "200" ]; then
+              echo "Pages responded 200 (attempt $i)"
+              break
+            fi
+            echo "Waiting for Pages... ($code, attempt $i)"
+            sleep 5
+          done
+          # Даём CDN время на распространение новых ассетов
+          sleep 30
 
       - name: Run Lighthouse with budgets
-        uses: treosh/lighthouse-ci-action@v11
+        uses: treosh/lighthouse-ci-action@v13
         with:
           # URL, бюджеты и число прогонов — в lighthouserc.json
           configPath: ./lighthouserc.json
