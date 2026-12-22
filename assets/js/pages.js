@@ -740,3 +740,88 @@ function initSwipeVideos() {
   }, { passive: true });
 }
 if (page === 'videos') initSwipeVideos();
+/* ===== ACHIEVEMENTS BLOCK ===== */
+async function initAchievementsBlock() {
+  const box = document.getElementById('achievementsBox');
+  if (!box) return;
+  let watched = [];
+  try { watched = JSON.parse(localStorage.getItem('bakki-watched') || '[]'); } catch (e) {}
+  const count = watched.length;
+  const list = [
+    { label: 'Первый шаг', need: 1, icon: '🌱' },
+    { label: '10 видео', need: 10, icon: '🎬' },
+    { label: '25 видео', need: 25, icon: '🔥' },
+    { label: '50 видео', need: 50, icon: '💎' },
+    { label: 'Все видео', need: 9999, icon: '👑' },
+  ];
+  box.innerHTML = '<div class="ach-grid">' + list.map(a => {
+    const ok = count >= a.need;
+    return `<div class="ach-item ${ok ? 'unlocked' : ''}">
+      <span class="ach-icon">${a.icon}</span>
+      <span class="ach-label">${a.label}</span>
+    </div>`;
+  }).join('') + '</div>';
+}
+/* ===== SECRET VIDEOS ===== */
+function initSecretVideos() {
+  const els = document.querySelectorAll('[data-secret-need]');
+  if (!els.length) return;
+  let watched = [];
+  try { watched = JSON.parse(localStorage.getItem('bakki-watched') || '[]'); } catch (e) {}
+  const count = watched.length;
+  els.forEach(el => {
+    const need = parseInt(el.dataset.secretNeed || '0', 10);
+    if (count >= need) {
+      el.classList.remove('locked');
+      el.classList.add('unlocked');
+    } else {
+      el.classList.add('locked');
+      el.title = `Откроется после ${need} просмотров`;
+    }
+  });
+}
+/* ===== POLL RESULTS ===== */
+function initPollResults() {
+  const box = document.getElementById('pollBox');
+  if (!box) return;
+  const voted = localStorage.getItem('bakki-poll-vote');
+  if (!voted) return;
+  const bars = box.querySelectorAll('.poll-bar');
+  if (!bars.length) return;
+  const stored = JSON.parse(localStorage.getItem('bakki-poll-counts') || '{}');
+  const total = Object.values(stored).reduce((a, b) => a + b, 0) || 1;
+  bars.forEach(bar => {
+    const opt = bar.dataset.option;
+    const count = stored[opt] || 0;
+    const pct = Math.round((count / total) * 100);
+    const fill = bar.querySelector('.poll-fill');
+    const label = bar.querySelector('.poll-pct');
+    if (fill) fill.style.width = pct + '%';
+    if (label) label.textContent = pct + '%';
+  });
+}
+/* ===== TAGS CLOUD ===== */
+async function initTagsCloud() {
+  const box = document.getElementById('tagsCloud');
+  if (!box) return;
+  try {
+    const data = await import('./data.js');
+    const counts = {};
+    (data.VIDEOS || []).forEach(v => {
+      (v.tags || []).forEach(t => {
+        const key = t.toLowerCase();
+        counts[key] = (counts[key] || 0) + 1;
+      });
+    });
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) { box.innerHTML = '<p class="empty-note">Тегов пока нет</p>'; return; }
+    box.innerHTML = entries.map(([tag, count]) => `
+      <a class="tag-chip" href="videos.html?tag=${encodeURIComponent(tag)}">
+        #${tag} <span>${count}</span>
+      </a>
+    `).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="empty-note">Не удалось загрузить теги</p>';
+  }
+}
+if (page === 'tags') initTagsCloud();

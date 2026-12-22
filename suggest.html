@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Предложить видео - Bakki</title>
+<meta name="description" content="Предложи игру или тему для обзора на канале Bakki.">
+<link rel="canonical" href="https://bakkiyt.github.io/bakki-site/suggest.html">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+</head>
+<body data-page="suggest">
+<div id="site-header"></div>
+<main id="main">
+  <section>
+    <div class="sec-head">
+      <div class="sec-tag">Идея</div>
+      <h2 class="sec-title">Предложить видео</h2>
+      <p class="sec-sub">Какую игру или тему хочешь увидеть на канале?</p>
+    </div>
+    <div class="contact-box">
+      <form id="suggestForm" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="9f041de5-2fe8-4aaa-ad49-ed08921724fc">
+        <input type="hidden" name="subject" value="Предложение видео для Bakki">
+        <input type="hidden" name="from_name" value="Bakki Site - Suggest">
+        <div class="field"><label for="sGame">Игра / тема</label><input type="text" id="sGame" name="game" placeholder="Например, Elden Ring" required></div>
+        <div class="field"><label for="sWhy">Почему стоит обозреть?</label><textarea id="sWhy" name="why" placeholder="Пара слов..." required></textarea></div>
+        <div class="field"><label for="sContact">Контакт (необязательно)</label><input type="text" id="sContact" name="contact" placeholder="@username или email"></div>
+        <button type="submit" class="submit-btn">Отправить идею</button>
+      </form>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module" src="assets/js/pages.js"></script>
+</body>
+</html>

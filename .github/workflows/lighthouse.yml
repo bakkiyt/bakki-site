@@ -1,0 +1,21 @@
+name: Lighthouse CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Lighthouse
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          urls: |
+            https://bakkiyt.github.io/bakki-site/
+            https://bakkiyt.github.io/bakki-site/videos.html
+            https://bakkiyt.github.io/bakki-site/about.html
+          uploadArtifacts: true
+          temporaryPublicStorage: true

@@ -10,6 +10,9 @@ export const NAV_ITEMS = [
   { page: 'collab',    href: 'collab.html',    label: 'Сотрудничество' },
   { page: 'nova', href: 'nova.html', label: 'NOVA RP' },
    { page: 'community', href: 'community.html', label: 'Сообщество' },
+  { page: 'tags', href: 'tags.html', label: 'Теги' },
+  { page: 'suggest', href: 'suggest.html', label: 'Предложить видео' },
+   { page: 'community', href: 'community.html', label: 'Сообщество' },
 ];
 
 export const SOCIAL = [
@@ -571,4 +574,51 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initErrorLogging);
 } else {
   initErrorLogging();
+}
+/* ===== ACHIEVEMENTS ===== */
+const ACHIEVEMENTS = [
+  { id: 'first', label: 'Первый шаг', need: 1, icon: '🌱' },
+  { id: 'ten', label: '10 видео', need: 10, icon: '🎬' },
+  { id: 'quarter', label: '25 видео', need: 25, icon: '🔥' },
+  { id: 'half', label: '50 видео', need: 50, icon: '💎' },
+  { id: 'all', label: 'Все видео', need: 9999, icon: '👑' },
+];
+function initAchievements() {
+  let watched = [];
+  try { watched = JSON.parse(localStorage.getItem('bakki-watched') || '[]'); } catch (e) {}
+  const count = watched.length;
+  const unlocked = ACHIEVEMENTS.filter(a => count >= a.need);
+  const newOnes = unlocked.filter(a => !localStorage.getItem('bakki-ach-' + a.id));
+  newOnes.forEach(a => {
+    localStorage.setItem('bakki-ach-' + a.id, '1');
+    if (typeof showToast === 'function') showToast(`🏆 Достижение: ${a.label}`);
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAchievements);
+} else {
+  initAchievements();
+}
+/* ===== STREAK ===== */
+function initStreak() {
+  const today = new Date().toDateString();
+  const last = localStorage.getItem('bakki-last-visit');
+  let streak = parseInt(localStorage.getItem('bakki-streak') || '0', 10);
+  if (last === today) return;
+  if (last) {
+    const diff = (new Date(today) - new Date(last)) / 86400000;
+    streak = diff === 1 ? streak + 1 : 1;
+  } else {
+    streak = 1;
+  }
+  localStorage.setItem('bakki-last-visit', today);
+  localStorage.setItem('bakki-streak', String(streak));
+  if (streak > 1 && typeof showToast === 'function') {
+    showToast(`🔥 Стрик: ${streak} дней подряд!`);
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initStreak);
+} else {
+  initStreak();
 }
