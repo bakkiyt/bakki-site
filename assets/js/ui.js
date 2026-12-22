@@ -11,6 +11,8 @@ export const NAV_ITEMS = [
   { page: 'nova', href: 'nova.html', label: 'NOVA RP' },
   { page: 'quiz', href: 'quiz.html', label: 'Квиз' },
   { page: 'profile', href: 'profile.html', label: 'Профиль' },
+  { page: 'settings', href: 'settings.html', label: 'Настройки' },
+   { page: 'profile', href: 'profile.html', label: 'Профиль' },
    { page: 'tags', href: 'tags.html', label: 'Теги' },
   { page: 'suggest', href: 'suggest.html', label: 'Предложить видео' },
    { page: 'community', href: 'community.html', label: 'Сообщество' },
@@ -719,6 +721,8 @@ function initCommandPalette() {
     { label: 'Предложить видео', href: 'suggest.html' },
     { label: 'Квиз', href: 'quiz.html' },
     { label: 'Профиль', href: 'profile.html' },
+    { label: 'Настройки', href: 'settings.html' },
+   { label: 'Профиль', href: 'profile.html' },
     { label: 'Блог', href: 'blog.html' },
     { label: 'Архив стримов', href: 'streams.html' },
   ];
@@ -875,4 +879,69 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', watchHeaderExtras);
 } else {
   watchHeaderExtras();
+}
+/* ===== APPLY SETTINGS GLOBALLY ===== */
+function applySettingsGlobal() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('bakki-settings') || '{}'); } catch (e) {}
+  if (s.cursor === 'system') document.body.classList.add('no-custom-cursor');
+  if (s.animations === false) document.body.classList.add('no-anim');
+  if (s.miniPlayer === false) document.body.classList.add('no-miniplayer');
+  if (s.showProgress === false) document.body.classList.add('no-progress');
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', applySettingsGlobal);
+} else {
+  applySettingsGlobal();
+}
+/* ===== THEME + LANG HANDLERS (delegation) ===== */
+function initThemeLangHandlers() {
+  document.addEventListener('click', (e) => {
+    const themeBtn = e.target.closest('#themeBtn');
+    if (themeBtn) {
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('bakki-theme', isLight ? 'light' : 'dark');
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem('bakki-settings') || '{}'); } catch (_) {}
+      s.theme = isLight ? 'light' : 'dark';
+      localStorage.setItem('bakki-settings', JSON.stringify(s));
+      return;
+    }
+    const langBtn = e.target.closest('#langBtn');
+    if (langBtn) {
+      const cur = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
+      const next = cur === 'ru' ? 'en' : 'ru';
+      localStorage.setItem('bakki-lang', next);
+      langBtn.textContent = next.toUpperCase();
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem('bakki-settings') || '{}'); } catch (_) {}
+      s.lang = next;
+      localStorage.setItem('bakki-settings', JSON.stringify(s));
+      if (typeof applyLang === 'function') applyLang(next);
+      return;
+    }
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initThemeLangHandlers);
+} else {
+  initThemeLangHandlers();
+}
+/* ===== TRANSLATE SHELL ===== */
+function translateShell(lang) {
+  const dict = (typeof I18N !== 'undefined' && I18N[lang]) ? I18N[lang] : {};
+  const map = {
+    'Видео': dict.videos, 'Shorts': dict.shorts, 'Топ': dict.top,
+    'О канале': dict.about, 'Новости': dict.news, 'Расписание': dict.schedule,
+    'Поддержать': dict.support, 'Сотрудничество': dict.collab, 'Сообщество': dict.community,
+  };
+  document.querySelectorAll('.nav-link, .mobile-menu a').forEach(a => {
+    const txt = a.textContent.trim();
+    if (map[txt]) a.textContent = map[txt];
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.documentElement.lang = lang;
 }

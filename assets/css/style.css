@@ -1461,3 +1461,17 @@ h1, h2, h3, .logo, .banner-text, .invite-hero__title{
 @media (min-width:1101px){
   .burger{display:none}
 }
+/* ===== SETTINGS ===== */
+.settings-box{max-width:720px; margin:0 auto; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px}
+.set-row{display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--line)}
+.set-row:last-of-type{border-bottom:none}
+.set-label{font-size:14px; font-weight:700; color:var(--text)}
+.set-options{display:flex; gap:8px; flex-wrap:wrap}
+.set-opt{background:var(--panel2); border:1px solid var(--line); color:var(--text); font-size:12.5px; font-weight:600; padding:7px 12px; border-radius:8px; cursor:pointer; transition:.2s; font-family:'Inter',sans-serif}
+.set-opt:hover{border-color:var(--warm1)}
+.set-opt.active{background:var(--grad); border-color:transparent; color:#111}
+.set-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+body.no-custom-cursor .fast-cursor{display:none}
+body.no-anim .reveal{opacity:1!important; transform:none!important; transition:none!important}
+body.no-miniplayer .mini-player{display:none!important}
+body.no-progress .progress-box{display:none!important}
