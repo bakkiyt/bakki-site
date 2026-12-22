@@ -460,41 +460,7 @@ if (document.readyState === 'loading') {
 } else {
   initHoverPreview();
 }
-/* ===== CUSTOM CURSOR ===== */
-function initCustomCursor() {
-  if (window.matchMedia('(hover: none)').matches) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const dot = document.createElement('div');
-  dot.className = 'cursor-dot';
-  const ring = document.createElement('div');
-  ring.className = 'cursor-ring';
-  document.body.appendChild(dot);
-  document.body.appendChild(ring);
-  let mx = 0, my = 0, rx = 0, ry = 0;
-  document.addEventListener('mousemove', (e) => {
-    mx = e.clientX; my = e.clientY;
-    dot.style.transform = `translate(${mx}px, ${my}px)`;
-  });
-  function loop() {
-    rx += (mx - rx) * 0.18;
-    ry += (my - ry) * 0.18;
-    ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    requestAnimationFrame(loop);
-  }
-  loop();
-  document.addEventListener('mouseover', (e) => {
-    if (e.target.closest('a, button, .chip, .playlist-item, .video-card')) {
-      ring.classList.add('cursor-hover');
-    } else {
-      ring.classList.remove('cursor-hover');
-    }
-  });
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initCustomCursor);
-} else {
-  initCustomCursor();
-}
+
 /* ===== PARALLAX BANNER ===== */
 function initParallax() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -621,4 +587,32 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initStreak);
 } else {
   initStreak();
+}
+/* ===== FAST CURSOR ===== */
+function initFastCursor() {
+  if (window.matchMedia('(hover: none)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dot = document.createElement('div');
+  dot.className = 'fast-cursor';
+  document.body.appendChild(dot);
+  let raf = null;
+  let x = 0, y = 0;
+  function apply() {
+    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    raf = null;
+  }
+  document.addEventListener('mousemove', (e) => {
+    x = e.clientX; y = e.clientY;
+    if (!raf) raf = requestAnimationFrame(apply);
+  }, { passive: true });
+  document.addEventListener('mouseover', (e) => {
+    dot.classList.toggle('hover', !!e.target.closest('a, button, .chip, .playlist-item, .video-card'));
+  });
+  document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
+  document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFastCursor);
+} else {
+  initFastCursor();
 }
