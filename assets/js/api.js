@@ -1,4 +1,4 @@
-﻿import { API_KEY, CHANNEL_ID } from './data.js';
+import { API_KEY, CHANNEL_ID } from './data.js';
 
 export function parseDuration(iso){
   const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
