@@ -799,3 +799,80 @@ if (document.readyState === 'loading') {
 } else {
   initLangSwitcher();
 }
+/* ===== HEADER EXTRAS (после renderShell) ===== */
+function initHeaderExtras() {
+  const actions = document.querySelector('.header-actions');
+  if (!actions) return;
+  if (!document.getElementById('luckyBtn')) {
+    const lucky = document.createElement('button');
+    lucky.id = 'luckyBtn';
+    lucky.className = 'theme-btn';
+    lucky.type = 'button';
+    lucky.title = 'Мне повезёт';
+    lucky.setAttribute('aria-label', 'Случайное видео');
+    lucky.innerHTML = '🎲';
+    lucky.addEventListener('click', async () => {
+      try {
+        const data = await import('./data.js');
+        const vids = data.VIDEOS || [];
+        if (!vids.length) return;
+        const current = new URLSearchParams(location.search).get('video');
+        const pool = vids.filter(v => v.id !== current);
+        const pick = pool[Math.floor(Math.random() * pool.length)] || vids[0];
+        window.location.href = `videos.html?video=${pick.id}`;
+      } catch (e) {}
+    });
+    actions.insertBefore(lucky, actions.firstChild);
+  }
+  if (!document.getElementById('shareFavBtn')) {
+    const fav = document.createElement('button');
+    fav.id = 'shareFavBtn';
+    fav.className = 'theme-btn';
+    fav.type = 'button';
+    fav.title = 'Поделиться избранным';
+    fav.setAttribute('aria-label', 'Поделиться избранным');
+    fav.innerHTML = '★';
+    fav.addEventListener('click', async () => {
+      try {
+        const favs = JSON.parse(localStorage.getItem('bakki-favorites') || '[]');
+        if (!favs.length) { if (typeof showToast === 'function') showToast('Избранное пустое'); return; }
+        const url = `${location.origin}${location.pathname}?fav=${favs.join(',')}`;
+        await navigator.clipboard.writeText(url);
+        if (typeof showToast === 'function') showToast('Ссылка на избранное скопирована');
+      } catch (e) {}
+    });
+    actions.insertBefore(fav, actions.firstChild);
+  }
+  if (!document.getElementById('langBtn')) {
+    const lang = document.createElement('button');
+    lang.id = 'langBtn';
+    lang.className = 'theme-btn';
+    lang.type = 'button';
+    lang.title = 'Язык / Language';
+    lang.textContent = localStorage.getItem('bakki-lang') === 'en' ? 'EN' : 'RU';
+    lang.addEventListener('click', () => {
+      const cur = localStorage.getItem('bakki-lang') === 'en' ? 'en' : 'ru';
+      const next = cur === 'ru' ? 'en' : 'ru';
+      localStorage.setItem('bakki-lang', next);
+      lang.textContent = next.toUpperCase();
+      applyLang(next);
+    });
+    actions.insertBefore(lang, actions.firstChild);
+  }
+}
+function watchHeaderExtras() {
+  const actions = document.querySelector('.header-actions');
+  if (actions) { initHeaderExtras(); return; }
+  const mo = new MutationObserver(() => {
+    if (document.querySelector('.header-actions')) {
+      initHeaderExtras();
+      mo.disconnect();
+    }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', watchHeaderExtras);
+} else {
+  watchHeaderExtras();
+}
