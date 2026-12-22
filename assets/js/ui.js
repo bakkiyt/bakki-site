@@ -155,3 +155,114 @@ if (document.readyState === 'loading') {
 } else {
   initGlobalSearch();
 }
+/* ===== BREADCRUMBS ===== */
+const BREADCRUMB_MAP = {
+  videos:   [{ label: 'Видео', href: 'videos.html' }],
+  shorts:   [{ label: 'Shorts', href: 'shorts.html' }],
+  top:      [{ label: 'Топ видео', href: 'top.html' }],
+  about:    [{ label: 'О канале', href: 'about.html' }],
+  news:     [{ label: 'Новости', href: 'news.html' }],
+  schedule: [{ label: 'Расписание', href: 'schedule.html' }],
+  support:  [{ label: 'Поддержать', href: 'support.html' }],
+  collab:   [{ label: 'Сотрудничество', href: 'collab.html' }],
+  community:[{ label: 'Сообщество', href: 'community.html' }],
+  nova:     [{ label: 'NOVA RP', href: 'nova.html' }],
+  invite:   [{ label: 'Приглашение', href: 'invite.html' }],
+  '404':    [{ label: '404', href: '404.html' }],
+};
+
+function initBreadcrumbs() {
+  const main = document.getElementById('main');
+  if (!main) return;
+  const page = document.body.dataset.page;
+  if (!page || page === 'home' || page === 'index') return;
+  const crumbs = BREADCRUMB_MAP[page];
+  if (!crumbs) return;
+  if (main.querySelector('.breadcrumbs')) return;
+
+  const nav = document.createElement('nav');
+  nav.className = 'breadcrumbs';
+  nav.setAttribute('aria-label', 'Хлебные крошки');
+  const home = `<a href="index.html">Главная</a>`;
+  const rest = crumbs.map(c =>
+    c.href === window.location.pathname.split('/').pop()
+      ? `<span>${c.label}</span>`
+      : `<a href="${c.href}">${c.label}</a>`
+  ).join('<span class="bc-sep">/</span>');
+  nav.innerHTML = home + (rest ? '<span class="bc-sep">/</span>' + rest : '');
+  main.insertBefore(nav, main.firstChild);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBreadcrumbs);
+} else {
+  initBreadcrumbs();
+}
+/* ===== LIGHTBOX ===== */
+function initLightbox() {
+  if (document.getElementById('lightbox')) return;
+  const lb = document.createElement('div');
+  lb.id = 'lightbox';
+  lb.className = 'lightbox';
+  lb.innerHTML = `
+    <button class="lb-close" aria-label="Закрыть">×</button>
+    <img class="lb-img" src="" alt="">
+  `;
+  document.body.appendChild(lb);
+  const img = lb.querySelector('.lb-img');
+  const close = lb.querySelector('.lb-close');
+
+  function open(src) {
+    img.src = src;
+    lb.classList.add('open');
+    document.body.classList.add('lb-open');
+  }
+  function closeLb() {
+    lb.classList.remove('open');
+    document.body.classList.remove('lb-open');
+    img.src = '';
+  }
+  close.addEventListener('click', closeLb);
+  lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lb.classList.contains('open')) closeLb();
+  });
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.gallery img, .gallery-item img, [data-lightbox]');
+    if (el) { e.preventDefault(); open(el.dataset.lightbox || el.src); }
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLightbox);
+} else {
+  initLightbox();
+}
+/* ===== LUCKY BUTTON ===== */
+function initLuckyButton() {
+  const actions = document.querySelector('.header-actions');
+  if (!actions || document.getElementById('luckyBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'luckyBtn';
+  btn.className = 'theme-btn';
+  btn.type = 'button';
+  btn.title = 'Мне повезёт';
+  btn.setAttribute('aria-label', 'Случайное видео');
+  btn.innerHTML = '🎲';
+  btn.addEventListener('click', async () => {
+    try {
+      const data = await import('./data.js');
+      const vids = data.VIDEOS || [];
+      if (!vids.length) return;
+      const current = new URLSearchParams(location.search).get('video');
+      const pool = vids.filter(v => v.id !== current);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || vids[0];
+      window.location.href = `videos.html?video=${pick.id}`;
+    } catch (e) {}
+  });
+  actions.insertBefore(btn, actions.firstChild);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLuckyButton);
+} else {
+  initLuckyButton();
+}

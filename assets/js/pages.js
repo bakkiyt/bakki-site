@@ -535,3 +535,57 @@ async function initNovaNews() {
 }
 
 if (page === 'nova-news') initNovaNews();
+/* ===== 404 PAGE ===== */
+async function initErrorPage() {
+  const input = document.getElementById('errorSearch');
+  const popular = document.getElementById('errorPopular');
+  if (!input && !popular) return;
+
+  if (input) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        window.location.href = `videos.html?q=${encodeURIComponent(input.value.trim())}`;
+      }
+    });
+  }
+
+  if (popular) {
+    try {
+      const data = await import('./data.js');
+      const vids = (data.VIDEOS || []).slice(0, 6);
+      if (vids.length) {
+        popular.innerHTML = '<h3>Популярное</h3><div class="error-popular-grid">' +
+          vids.map(v => `
+            <a class="error-pop-card" href="videos.html?video=${v.id}">
+              <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+              <span>${v.title || ''}</span>
+            </a>
+          `).join('') + '</div>';
+      }
+    } catch (e) {}
+  }
+}
+if (page === '404') initErrorPage();
+/* ===== WEEK GRID (SCHEDULE) ===== */
+async function initWeekGrid() {
+  const grid = document.getElementById('weekGrid');
+  if (!grid) return;
+  try {
+    const data = await import('./data.js');
+    const schedule = data.SCHEDULE || [];
+    const days = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+    const today = new Date().getDay();
+    const todayIdx = today === 0 ? 6 : today - 1;
+    const find = (day) => schedule.find(s => (s.day || '').toLowerCase().startsWith(day.toLowerCase().slice(0,3)));
+    grid.innerHTML = days.map((d, i) => {
+      const item = find(d);
+      return `
+        <div class="week-day ${i === todayIdx ? 'today' : ''} ${item ? 'has-stream' : ''}">
+          <div class="week-day-name">${d}</div>
+          ${item ? `<div class="week-day-time">${item.time || ''}</div><div class="week-day-note">${item.note || ''}</div>` : '<div class="week-day-empty">—</div>'}
+        </div>
+      `;
+    }).join('');
+  } catch (e) {}
+}
+if (page === 'schedule') initWeekGrid();
