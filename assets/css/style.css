@@ -1498,3 +1498,23 @@ body.no-progress .progress-box{display:none!important}
 .thanks-card span{font-size:12.5px; color:var(--muted)}
 /* ===== LANG SWITCHER ===== */
 [data-i18n]{transition:opacity .15s}
+/* ===== TABS ===== */
+.tabs{
+  display:flex; flex-wrap:wrap; gap:8px;
+  max-width:var(--container); margin:0 auto 18px;
+}
+.tab{
+  display:inline-flex; align-items:center;
+  padding:9px 16px; border-radius:10px;
+  background:var(--panel); border:1px solid var(--line);
+  color:var(--muted); text-decoration:none;
+  font-size:13px; font-weight:700;
+  transition:.2s; white-space:nowrap;
+}
+.tab:hover{border-color:var(--warm1); color:var(--warm1)}
+.tab.active{background:var(--grad); border-color:transparent; color:#111}
+.tab-panel{
+  max-width:var(--container); margin:0 auto;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; padding:22px;
+}

@@ -1,29 +1,11 @@
 import { I18N, t, applyI18n } from './i18n.js';
 // ui.js — единый компонент шапки и подвала.
 export const NAV_ITEMS = [
-  { page: 'videos',    href: 'videos.html',    label: 'Видео' },
-  { page: 'shorts',    href: 'shorts.html',    label: 'Shorts' },
-  { page: 'top',       href: 'top.html',       label: 'Топ' },
-  { page: 'about',     href: 'about.html',     label: 'О канале' },
-  { page: 'news',      href: 'news.html',      label: 'Новости' },
-  { page: 'schedule',  href: 'schedule.html',  label: 'Расписание' },
-  { page: 'support',   href: 'support.html',   label: 'Поддержать' },
-  { page: 'collab',    href: 'collab.html',    label: 'Сотрудничество' },
-  { page: 'nova', href: 'nova.html', label: 'NOVA RP' },
-  { page: 'quiz', href: 'quiz.html', label: 'Квиз' },
-  { page: 'profile', href: 'profile.html', label: 'Профиль' },
-  { page: 'settings', href: 'settings.html', label: 'Настройки' },
-  { page: 'guess', href: 'guess.html', label: 'Угадай игру' },
-  { page: 'wheel', href: 'wheel.html', label: 'Колесо фортуны' },
-  { page: 'thanks', href: 'thanks.html', label: 'Спасибо' },
-  { page: 'rules', href: 'rules.html', label: 'Правила' },
-  { page: 'contacts', href: 'contacts.html', label: 'Контакты' },
-  { page: 'about-site', href: 'about-site.html', label: 'О сайте' },
-   { page: 'settings', href: 'settings.html', label: 'Настройки' },
-   { page: 'profile', href: 'profile.html', label: 'Профиль' },
-   { page: 'tags', href: 'tags.html', label: 'Теги' },
-  { page: 'suggest', href: 'suggest.html', label: 'Предложить видео' },
-   { page: 'community', href: 'community.html', label: 'Сообщество' },
+  { page: 'home',      href: 'index.html',     label: 'Главная' },
+  { page: 'media',     href: 'media.html',     label: 'Видео' },
+  { page: 'channel',   href: 'channel.html',   label: 'Канал' },
+  { page: 'community', href: 'community.html', label: 'Сообщество' },
+  { page: 'settings',  href: 'settings.html',  label: 'Настройки' },
 ];
 
 export const SOCIAL = [
@@ -719,9 +701,13 @@ function initCommandPalette() {
   const input = palette.querySelector('#cmdInput');
   const results = palette.querySelector('#cmdResults');
 
-  const commands = [
+    const commands = [
     { label: 'Главная', href: 'index.html' },
-    { label: 'Видео', href: 'videos.html' },
+    { label: 'Видео', href: 'media.html' },
+    { label: 'Канал', href: 'channel.html' },
+    { label: 'Сообщество', href: 'community.html' },
+    { label: 'Настройки', href: 'settings.html' },
+    { label: 'Все видео', href: 'videos.html' },
     { label: 'Shorts', href: 'shorts.html' },
     { label: 'Топ видео', href: 'top.html' },
     { label: 'О канале', href: 'about.html' },
@@ -729,24 +715,19 @@ function initCommandPalette() {
     { label: 'Расписание', href: 'schedule.html' },
     { label: 'Поддержать', href: 'support.html' },
     { label: 'Сотрудничество', href: 'collab.html' },
-    { label: 'Сообщество', href: 'community.html' },
     { label: 'NOVA RP', href: 'nova.html' },
-    { label: 'Приглашение', href: 'invite.html' },
     { label: 'Теги', href: 'tags.html' },
-    { label: 'Предложить видео', href: 'suggest.html' },
     { label: 'Квиз', href: 'quiz.html' },
     { label: 'Профиль', href: 'profile.html' },
-    { label: 'Настройки', href: 'settings.html' },
+    { label: 'Блог', href: 'blog.html' },
+    { label: 'Архив стримов', href: 'streams.html' },
     { label: 'Угадай игру', href: 'guess.html' },
     { label: 'Колесо фортуны', href: 'wheel.html' },
     { label: 'Спасибо', href: 'thanks.html' },
     { label: 'Правила', href: 'rules.html' },
     { label: 'Контакты', href: 'contacts.html' },
     { label: 'О сайте', href: 'about-site.html' },
-   { label: 'Настройки', href: 'settings.html' },
-   { label: 'Профиль', href: 'profile.html' },
-    { label: 'Блог', href: 'blog.html' },
-    { label: 'Архив стримов', href: 'streams.html' },
+    { label: 'Предложить видео', href: 'suggest.html' },
   ];
 
   function render(list) {

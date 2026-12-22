@@ -3,58 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f0f0f">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Сообщество — Bakki">
-<meta property="og:description" content="Сообщество Bakki: Discord, Telegram, ВК, YouTube.">
-<meta property="og:url" content="https://bakkiyt.github.io/bakki-site/community.html">
-<meta property="og:image" content="https://img.youtube.com/vi/XveyWFT4PxA/maxresdefault.jpg">
-<meta property="og:site_name" content="Bakki">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Сообщество — Bakki">
-<meta name="twitter:description" content="Сообщество Bakki: Discord, Telegram, ВК, YouTube.">
-<meta name="twitter:image" content="https://img.youtube.com/vi/XveyWFT4PxA/maxresdefault.jpg">
+<title>Сообщество — Bakki</title>
+<meta name="description" content="Сообщество Bakki: блог, теги, квиз, профиль, игры, поддержка, сотрудничество, NOVA RP.">
 <link rel="canonical" href="https://bakkiyt.github.io/bakki-site/community.html">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="https://img.youtube.com/vi/XveyWFT4PxA/hqdefault.jpg" type="image/jpg">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://img.youtube.com">
-<link rel="preconnect" href="https://www.googleapis.com">
-<link rel="preconnect" href="https://mc.yandex.ru">
-<link rel="preconnect" href="https://api.web3forms.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet"><title>Сообщество — Bakki</title><meta name="description" content="Сообщество Bakki: Discord, Telegram, ВК, YouTube."></head>
+</head>
 <body data-page="community">
 <div id="site-header"></div>
 <main id="main">
   <section>
-    <div class="sec-head"><div class="sec-tag"><span data-i18n="page_community_tag">Сообщество</span></div><h2 class="sec-title"><span data-i18n="page_community_title">Присоединяйся</span></h2></div>
-    <div class="community-box">
-      <h3>Хочешь быть в курсе?</h3>
-      <p>Подпишись на YouTube, заходи в Discord, Telegram и ВК — анонсы выходят там первыми.</p>
-      <div class="community-actions">
-        <a href="https://www.youtube.com/@Bakamoon24" target="_blank" rel="noopener" class="chip primary">YouTube</a>
-        <a href="https://novarp.ru/BAKKI" target="_blank" rel="noopener" class="chip">NOVA RP</a>
-        <a href="https://vk.com/bakamoon" target="_blank" rel="noopener" class="chip">ВК</a>
-        <a href="https://discord.gg/mAgJhSRs59" target="_blank" rel="noopener" class="chip">Discord</a>
-        <a href="https://t.me/BakkiYT" target="_blank" rel="noopener" class="chip">Telegram</a>
-      </div>
+    <div class="sec-head">
+      <div class="sec-tag">Сообщество</div>
+      <h2 class="sec-title">Сообщество</h2>
+      <p class="sec-sub">Блог, теги, игры, профиль, поддержка, сотрудничество и NOVA RP</p>
     </div>
-    <div class="sec-head" style="margin-top:50px"><div class="sec-tag">Сотрудничество</div><h2 class="sec-title">Связаться</h2></div>
-    <div class="contact-box">
-      <h3>Напиши мне</h3>
-      <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
-        <input type="hidden" name="access_key" value="9f041de5-2fe8-4aaa-ad49-ed08921724fc">
-        <input type="hidden" name="subject" value="Сообщение с сайта Bakki">
-        <input type="hidden" name="from_name" value="Bakki Site">
-        <div class="field"><label for="cName">Ваше имя</label><input type="text" id="cName" name="name" placeholder="Как к вам обращаться" required></div>
-        <div class="field"><label for="cContact">Email или Telegram</label><input type="text" id="cContact" name="contact" placeholder="@username или email" required></div>
-        <div class="field"><label for="cMessage">Сообщение</label><textarea id="cMessage" name="message" placeholder="Опишите вопрос..." required></textarea></div>
-        <button type="submit" class="submit-btn">Отправить</button>
-      </form>
+    <div class="tabs" id="communityTabs">
+      <a class="tab active" href="community.html">Главная сообщества</a>
+      <a class="tab" href="blog.html">Блог</a>
+      <a class="tab" href="tags.html">Теги</a>
+      <a class="tab" href="quiz.html">Квиз</a>
+      <a class="tab" href="profile.html">Профиль</a>
+      <a class="tab" href="guess.html">Угадай игру</a>
+      <a class="tab" href="wheel.html">Колесо фортуны</a>
+      <a class="tab" href="suggest.html">Предложить видео</a>
+      <a class="tab" href="support.html">Поддержать</a>
+      <a class="tab" href="collab.html">Сотрудничество</a>
+      <a class="tab" href="nova.html">NOVA RP</a>
+    </div>
+    <div class="tab-panel">
+      <p class="empty-note">Выбери раздел выше — откроется соответствующая страница.</p>
     </div>
   </section>
-</main><div id="site-footer"></div>
+</main>
+<div id="site-footer"></div>
 <script type="module" src="assets/js/pages.js"></script>
 </body>
 </html>

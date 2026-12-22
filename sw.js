@@ -1,7 +1,9 @@
-const CACHE = 'bakki-v54';
+const CACHE = 'bakki-v55';
 const FILES = [
   './',
   './index.html',
+  './channel.html',
+  './media.html',
   './videos.html',
   './shorts.html',
   './top.html',
